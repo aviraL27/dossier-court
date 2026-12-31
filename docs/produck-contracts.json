@@ -1,0 +1,493 @@
+[
+  {
+    "call": {
+      "route_id": "firecrawl:post:/scrape",
+      "body": {
+        "url": "https://example.com",
+        "formats": [
+          "markdown"
+        ]
+      }
+    },
+    "http": 200,
+    "upstream": 200,
+    "response": {
+      "data": {
+        "markdown": "string",
+        "metadata": {
+          "cacheState": "string",
+          "cachedAt": "string",
+          "concurrencyLimited": "boolean",
+          "contentType": "string",
+          "favicon": "string",
+          "language": "string",
+          "markdownSource": "string",
+          "proxyUsed": "string",
+          "scrapeId": "string",
+          "sourceURL": "string",
+          "statusCode": "number",
+          "title": "string",
+          "url": "string",
+          "viewport": "string"
+        }
+      },
+      "success": "boolean"
+    }
+  },
+  {
+    "call": {
+      "route_id": "supadata:get:/transcript",
+      "query": {
+        "url": "https://www.youtube.com/watch?v=jNQXAC9IVRw",
+        "text": true
+      }
+    },
+    "http": 200,
+    "upstream": 502,
+    "response": {
+      "error": "string"
+    }
+  },
+  {
+    "call": {
+      "route_id": "gleif:get:/lei-records",
+      "query": {
+        "filter[entity.legalName]": "Apple Inc.",
+        "page[size]": 2
+      }
+    },
+    "http": 200,
+    "upstream": 200,
+    "response": {
+      "meta": {
+        "goldenCopy": {
+          "publishDate": "string"
+        },
+        "pagination": {
+          "currentPage": "number",
+          "perPage": "number",
+          "from": "number",
+          "to": "number",
+          "total": "number",
+          "lastPage": "number"
+        }
+      },
+      "links": {
+        "first": "string",
+        "next": "string",
+        "last": "string"
+      },
+      "data": [
+        {
+          "type": "string",
+          "id": "string",
+          "attributes": {
+            "lei": "string",
+            "entity": {
+              "legalName": {
+                "name": "string",
+                "language": "string"
+              },
+              "otherNames": [
+                {
+                  "name": "string",
+                  "language": "string",
+                  "type": "string"
+                }
+              ],
+              "transliteratedOtherNames": [],
+              "legalAddress": {
+                "language": "string",
+                "addressLines": [
+                  "string"
+                ],
+                "addressNumber": "null",
+                "addressNumberWithinBuilding": "null",
+                "mailRouting": "null",
+                "city": "string",
+                "region": "string",
+                "country": "string",
+                "postalCode": "string"
+              },
+              "headquartersAddress": {
+                "language": "string",
+                "addressLines": [
+                  "string"
+                ],
+                "addressNumber": "null",
+                "addressNumberWithinBuilding": "null",
+                "mailRouting": "null",
+                "city": "string",
+                "region": "string",
+                "country": "string",
+                "postalCode": "string"
+              },
+              "registeredAt": {
+                "id": "string",
+                "other": "null"
+              },
+              "registeredAs": "string",
+              "jurisdiction": "string",
+              "category": "string",
+              "legalForm": {
+                "id": "string",
+                "other": "null"
+              },
+              "associatedEntity": {
+                "lei": "null",
+                "name": "null"
+              },
+              "status": "string",
+              "expiration": {
+                "date": "null",
+                "reason": "null"
+              },
+              "successorEntity": {
+                "lei": "null",
+                "name": "null"
+              },
+              "successorEntities": [],
+              "creationDate": "string",
+              "subCategory": "null",
+              "otherAddresses": [],
+              "eventGroups": []
+            },
+            "registration": {
+              "initialRegistrationDate": "string",
+              "lastUpdateDate": "string",
+              "status": "string",
+              "nextRenewalDate": "string",
+              "managingLou": "string",
+              "corroborationLevel": "string",
+              "validatedAt": {
+                "id": "string",
+                "other": "null"
+              },
+              "validatedAs": "string",
+              "otherValidationAuthorities": []
+            },
+            "bic": [
+              "string"
+            ],
+            "mic": "null",
+            "ocid": "null",
+            "qcc": "null",
+            "gem": "null",
+            "permid": "string",
+            "openSupplyHub": [
+              {
+                "osid": "string",
+                "entityLevel": "null"
+              }
+            ],
+            "spglobal": [
+              "string"
+            ],
+            "conformityFlag": "string"
+          },
+          "relationships": {
+            "managing-lou": {
+              "links": {
+                "related": "string"
+              }
+            },
+            "lei-issuer": {
+              "links": {
+                "related": "string"
+              }
+            },
+            "field-modifications": {
+              "links": {
+                "related": "string"
+              }
+            },
+            "direct-parent": {
+              "links": {
+                "reporting-exception": "string"
+              }
+            },
+            "ultimate-parent": {
+              "links": {
+                "reporting-exception": "string"
+              }
+            },
+            "direct-children": {
+              "links": {
+                "relationship-records": "string",
+                "related": "string"
+              }
+            },
+            "ultimate-children": {
+              "links": {
+                "relationship-records": "string",
+                "related": "string"
+              }
+            },
+            "isins": {
+              "links": {
+                "related": "string"
+              }
+            }
+          },
+          "links": {
+            "self": "string"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "call": {
+      "route_id": "companyenrich:get:/v2/companies/enrich",
+      "query": {
+        "domain": "apple.com"
+      }
+    },
+    "http": 401,
+    "upstream": 401,
+    "response": {
+      "error": "string",
+      "message": "string"
+    }
+  },
+  {
+    "call": {
+      "route_id": "apollo:get:/organizations/enrich",
+      "query": {
+        "domain": "apple.com"
+      }
+    },
+    "http": 401,
+    "upstream": 401,
+    "response": {
+      "error": "string",
+      "message": "string"
+    }
+  },
+  {
+    "call": {
+      "route_id": "frankfurter:get:/rate/{base}/{quote}",
+      "path_params": {
+        "base": "USD",
+        "quote": "INR"
+      }
+    },
+    "http": 200,
+    "upstream": 200,
+    "response": {
+      "date": "string",
+      "base": "string",
+      "quote": "string",
+      "rate": "number"
+    }
+  },
+  {
+    "call": {
+      "route_id": "finnhub:get:/quote",
+      "query": {
+        "symbol": "AAPL"
+      }
+    },
+    "http": 200,
+    "upstream": 200,
+    "response": {
+      "change": "number",
+      "current_price": "number",
+      "high_price": "number",
+      "low_price": "number",
+      "open_price": "number",
+      "percent_change": "number",
+      "previous_close": "number",
+      "symbol": "string",
+      "timestamp": "number"
+    }
+  },
+  {
+    "call": {
+      "route_id": "twelve-data:get:/time_series",
+      "query": {
+        "symbol": "AAPL",
+        "interval": "1day",
+        "outputsize": 2
+      }
+    },
+    "http": 200,
+    "upstream": 200,
+    "response": {
+      "meta": {
+        "currency": "string",
+        "exchange": "string",
+        "exchange_timezone": "string",
+        "interval": "string",
+        "mic_code": "string",
+        "symbol": "string",
+        "type": "string"
+      },
+      "status": "string",
+      "values": [
+        {
+          "close": "string",
+          "datetime": "string",
+          "high": "string",
+          "low": "string",
+          "open": "string",
+          "previous_close": "null",
+          "volume": "string"
+        }
+      ]
+    }
+  },
+  {
+    "call": {
+      "route_id": "coingecko:get:/simple/price",
+      "query": {
+        "ids": "bitcoin",
+        "vs_currencies": "usd",
+        "include_24hr_change": true
+      }
+    },
+    "http": 200,
+    "upstream": 200,
+    "response": {
+      "bitcoin": {
+        "usd": "number",
+        "usd_24h_change": "number"
+      }
+    }
+  },
+  {
+    "call": {
+      "route_id": "defillama:get:/tvl/{protocol}",
+      "path_params": {
+        "protocol": "aave"
+      }
+    },
+    "http": 401,
+    "upstream": 401,
+    "response": {
+      "error": "string",
+      "message": "string"
+    }
+  },
+  {
+    "call": {
+      "route_id": "tavily:post:/search",
+      "body": {
+        "query": "Apple Inc regulatory investor information",
+        "max_results": 3
+      }
+    },
+    "http": 200,
+    "upstream": 200,
+    "response": {
+      "answer": "null",
+      "follow_up_questions": "null",
+      "images": [],
+      "query": "string",
+      "request_id": "string",
+      "response_time": "number",
+      "results": [
+        {
+          "content": "string",
+          "id": "string",
+          "raw_content": "null",
+          "score": "number",
+          "title": "string",
+          "url": "string"
+        }
+      ]
+    }
+  },
+  {
+    "call": {
+      "route_id": "exa:post:/search",
+      "body": {
+        "query": "Apple Inc regulatory investor information",
+        "numResults": 3
+      }
+    },
+    "http": 200,
+    "upstream": 200,
+    "response": {
+      "requestId": "string",
+      "resolvedSearchType": "string",
+      "results": [
+        {
+          "id": "string",
+          "title": "string",
+          "url": "string"
+        }
+      ],
+      "searchTime": "number"
+    }
+  },
+  {
+    "call": {
+      "route_id": "wikipedia:get:/page/summary/{title}",
+      "path_params": {
+        "title": "Apple Inc."
+      }
+    },
+    "http": 200,
+    "upstream": 200,
+    "response": {
+      "type": "string",
+      "title": "string",
+      "displaytitle": "string",
+      "namespace": {
+        "id": "number",
+        "text": "string"
+      },
+      "wikibase_item": "string",
+      "titles": {
+        "canonical": "string",
+        "normalized": "string",
+        "display": "string"
+      },
+      "pageid": "number",
+      "thumbnail": {
+        "source": "string",
+        "width": "number",
+        "height": "number"
+      },
+      "originalimage": {
+        "source": "string",
+        "width": "number",
+        "height": "number"
+      },
+      "lang": "string",
+      "dir": "string",
+      "revision": "string",
+      "tid": "string",
+      "timestamp": "string",
+      "description": "string",
+      "description_source": "string",
+      "content_urls": {
+        "desktop": {
+          "page": "string",
+          "revisions": "string",
+          "edit": "string",
+          "talk": "string"
+        },
+        "mobile": {
+          "page": "string",
+          "revisions": "string",
+          "edit": "string",
+          "talk": "string"
+        }
+      },
+      "extract": "string",
+      "extract_html": "string"
+    }
+  },
+  {
+    "call": {
+      "route_id": "hackernews:get:/topstories.json"
+    },
+    "http": 200,
+    "upstream": 200,
+    "response": [
+      "number"
+    ]
+  }
+]
