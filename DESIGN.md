@@ -1,67 +1,42 @@
 # Design System: Dossier Court
 
 ## 1. Visual Theme & Atmosphere
-Dossier Court is a daylight classical tribunal — warm, composed, and authoritative, like reading an illustrated legal monograph inside a sunlit marble reading room.
-- **Density:** Gallery Airy (4/10) — generous vertical rhythm, hairline dividers, and calm negative space around dense evidentiary tables.
-- **Variance:** Offset Asymmetric (7/10) — split-frame hero, alternating 2-column editorial bands, zero generic 3-equal-card rows.
-- **Motion:** Fluid & Restrained (6/10) — `Lenis` smooth scrolling, hairline scroll progress, subtle pointer-reactive 3D astrolabe accent, and gentle hover elevation respecting `prefers-reduced-motion`.
+Dossier Court is a crisp **light-blue and white**, pixelated **Minecraft-inspired** verification workbench modeled on the clean precision-frame aesthetic of `andreas.vision`.
+- **Density:** Balanced Technical Grid (5/10) — airy whitespace around sharp, high-contrast voxel cards and evidentiary tables.
+- **Variance:** Offset Asymmetric (7/10) — split hero with an inline live-preview chamber frame on the right; 2×2 chamber grid below.
+- **Motion:** Tactile & Crisp (5/10) — `Lenis` smooth scrolling, pixel-step top progress bar, gentle pixel-bob emblem animation, and chunky physical button press (`translate(2px, 2px)` shrinking the hard offset shadow).
 
-## 2. Color Palette & Roles (Light Mode Primary)
-Single warm neutral temperature throughout with **one** restrained antique gold accent (saturation < 60% for WCAG AA readability on light paper). No pure `#000000` or pure `#FFFFFF` backgrounds.
+## 2. Color Palette & Roles (Light Blue & White)
+Zero raster images, zero dark obsidian/gold, zero purple/neon slop.
 
-- **Alabaster Parchment** (`#F6F2E9`) — Primary page canvas.
-- **Warm Marble Surface** (`#FBF9F4`) — Elevated intake panel, report sheets, and editorial wells.
-- **Recessed Paper Well** (`#EFE9DC`) — Textareas, monospace code chips, quote blocks, and trace table headers.
-- **Obsidian Ink** (`#171411`) — Primary headlines, verdicts, and body emphasis.
-- **Charcoal Umber** (`#433C33`) — Secondary body prose and brief bullets.
-- **Muted Stone** (`#665E52`) — Labels, captions, table headers, and metadata (> 5.2:1 contrast on `#F6F2E9`).
-- **Whisper Hairline** (`rgba(23, 20, 17, 0.13)`) — Structural 1px borders and dividers.
-- **Strong Hairline** (`rgba(23, 20, 17, 0.28)`) — Active/hover edges and frame outlines.
-- **Antique Burnished Gold** (`#9A7029`) — Single primary accent for primary CTAs, focus rings, Roman numeral markers, and scroll indicator.
-- **Antique Gold Hover** (`#815C1E`) — Hover/active fill for primary actions.
-- **Gold Tint Wash** (`rgba(154, 112, 41, 0.10)`) — Subtle emblem and active highlight fill.
+- **Ice Blue Canvas** (`#F0F7FF`) — Primary background with subtle `24px × 24px` sky-blue pixel grid.
+- **Recessed Sky Well** (`#E1EFFD`) — Inputs, monospace code chips, table headers.
+- **Pure White Surface** (`#FFFFFF`) — Primary voxel cards and report sheets.
+- **Elevated Sky White** (`#F6FAFF`) — Subtle hover tint on list rows and buttons.
+- **Sky Border** (`#93C5FD`) — Crisp `2px` secondary voxel borders and offset shadows.
+- **Cobalt Strong Border** (`#1D4ED8`) — Primary hover/active border and accent shadow.
+- **Navy Slate Ink** (`#0F172A`) — High-contrast primary ink and hard pixel frame outlines.
+- **Body Slate** (`#334155`) — Secondary copy and brief items.
+- **Muted Slate** (`#475569`) — Captions, metadata, labels.
+- **Electric Cobalt Accent** (`#2563EB`) — Primary CTA fill, progress bar, focus ring.
+- **Bright Sky Highlight** (`#38BDF8`) — Top bevel edge on Minecraft-style buttons and pixel emblem highlights.
+- **Cobalt Hover** (`#1D4ED8`) — Hover/active fill for primary CTA.
 
-### Semantic Verdict & Status Seals (Restrained Editorial Print Inks)
-- **Vermilion Seal** (`#A82E26` / wash `rgba(168, 46, 38, 0.08)`) — `HIGH RISK`, `PROSECUTION`, `INJECTED_429`, `CIRCUIT_OPEN`.
-- **Ochre Wax** (`#9A5B14` / wash `rgba(154, 91, 20, 0.09)`) — `SUSPICIOUS`, `UNVERIFIED`, `DEGRADED`, `404`, `401`.
-- **Verdigris Jade** (`#1F6B4E` / wash `rgba(31, 107, 78, 0.08)`) — `LIKELY LEGITIMATE`, `DEFENSE`, `200 OK`.
-- **Slate Steel** (`#2F5A73` / wash `rgba(47, 90, 115, 0.08)`) — Dynamic route discovery and `tavily -> exa` failover badges.
+### Semantic Verdict & Status Seals
+- **Risk Red** (`#DC2626` / wash `rgba(220, 38, 38, 0.09)`) — `HIGH RISK`, `PROSECUTION`, `INJECTED_429`, `CIRCUIT_OPEN`.
+- **Warning Amber** (`#D97706` / wash `rgba(217, 119, 6, 0.10)`) — `SUSPICIOUS`, `UNVERIFIED`, `404`, `401`.
+- **Safe Emerald** (`#059669` / wash `rgba(5, 150, 105, 0.09)`) — `LIKELY LEGITIMATE`, `DEFENSE`, `200 OK`.
+- **Failover Sky** (`#0284C7` / wash `rgba(2, 132, 199, 0.09)`) — Dynamic route discovery and `tavily -> exa` failover.
+- **Degraded Orange** (`#EA580C` / wash `rgba(234, 88, 12, 0.10)`) — `DEGRADED` exhibit state.
 
 ## 3. Typography Rules
-Distinctive modern pairing with zero generic defaults:
-- **Display:** `Fraunces` (weights `400`, `500`, `600`) — Optical editorial serif for `h1`–`h2` headlines, Verdict titles, and Roman numeral markers. Track tight (`-0.025em`), controlled scale (`clamp(2.5rem, 5.2vw, 4.5rem)`), `text-wrap: balance`.
-- **Body & UI:** `Outfit` (weights `400`, `500`, `600`) — Clean geometric sans for navigation, forms, labels, briefs, and descriptions. Relaxed leading (`1.6`), prose capped at `65ch`, `text-wrap: pretty`.
-- **Mono & Telemetry:** `JetBrains Mono` (weights `400`, `500`, `600`) — `font-variant-numeric: tabular-nums` on every risk score, percentage, multiple, route ID, attempt number, and latency `ms`.
-- **Banned Fonts:** `Inter`, `Times New Roman`, `Georgia`, `Garamond`, `Palatino`.
+- **Display & Body:** `Space Grotesk` (`500`, `600`, `700`) — Bold modern geometric grotesque for hero headlines, section titles, and readable prose.
+- **Pixel Accents:** `Silkscreen` (`400`, `700`) — Minecraft-style pixel font for brand mark, eyebrow tags, buttons, status pills, and Roman chamber numerals (`I`–`IV`).
+- **Mono & Telemetry:** `JetBrains Mono` (`400`, `500`, `600`) with `tabular-nums` for scores, percentages, multiples, route IDs, and latency `ms`.
 
 ## 4. Component Stylings
-- **Header:** Sticky parchment glass bar (`rgba(246, 242, 233, 0.88)` + `backdrop-blur-md`) with 1px bottom hairline. Contains brand mark, 3 anchor links (`Trial Desk`, `Chambers`, `Reliability`), and one compact `Open Trial Desk` link. No status indicator pills or clutter.
-- **Buttons:** Sharp editorial corners (`rounded-md`), flat fill with zero outer glow, subtle `active:translate-y-px` tactile press. Solid Antique Gold (`#9A7029`) with warm ivory ink (`#FBF9F4`) for the primary CTA; hairline outline for fixture quick-load buttons. Minimum `44px` tap target on primary controls.
-- **Cards & Containers:** Minimal single-layer bordered panels (`#FBF9F4`, 1px Whisper Hairline, soft warm ink shadow only where elevation matters). Avoid nested card-inside-card boxes; separate internal sections with border-top hairlines and whitespace.
-- **Inputs & Forms:** Clear label above textarea/select, recessed paper fill (`#EFE9DC`), hairline border, Antique Gold focus ring. No floating labels.
-- **Imagery & Atmospheric Filters:** Bespoke classical sculpture (`themis-hero.jpg`) and temple columns (`agora-relief.jpg`) framed inside crisp architectural plates with warm sepia/contrast print grading. Fixed, subtle low-opacity paper-grain SVG noise overlay (`pointer-events: none`) across the canvas.
-- **Loaders:** Clean inline status bar with subtle pulse — no oversized generic spinners.
-- **Error & Notice Banners:** Distinct inline alert (`role="alert"` in Vermilion wash) vs copy confirmation (`role="status"` in Verdigris wash), surfacing real API `{ error }` messages.
-
-## 5. Layout Principles
-- **Containment:** Centered `max-w-6xl` (`1152px`) container with generous horizontal padding (`px-4 sm:px-6 lg:px-8`).
-- **Hero Section:** Asymmetric 12-column split (7 cols left-aligned display headline, concise lead, single primary CTA; 5 cols framed classical Themis plate with subtle corner caption). Zero text overlapping the artwork.
-- **No 3-Equal-Card Feature Row:** Use a 2×2 chamber grid (`I`–`IV`) and asymmetric 5/7 reliability split.
-- **Responsive Collapse:** Strict single-column collapse below `768px`, horizontal table overflow contained inside `overflow-x-auto`, zero page-level horizontal scroll.
-- **Full-Height Sections:** Never use `h-screen`; use natural content padding or `min-h-[100dvh]` if full-viewport height is needed.
-
-## 6. Motion & Interaction
-- **Smooth Scroll:** `Lenis` managed RAF loop with `autoRaf: false`, preventing hijacking inside `<textarea>`, `<select>`, and `<input>`.
-- **Scroll Progress:** Thin `2px` Antique Gold hairline pinned beneath the sticky header driven by `transform: scaleX(...)`.
-- **3D Depth:** Pointer-reactive `CourtroomScene` astrolabe sculpture and subtle GPU-composited `TiltCard` perspective (`<= 4deg`) on Chamber cards and Role Lanes.
-- **Reduced Motion:** Full compliance with `@media (prefers-reduced-motion: reduce)` across CSS, `Lenis`, `CourtroomScene`, and `TiltCard`.
-
-## 7. Anti-Patterns (Banned)
-- No dark neon gradients, purple/indigo/cyan AI palettes, or glowing outer shadows.
-- No pure `#000000` or pure `#FFFFFF` surface floods.
-- No `Inter`, `Times New Roman`, `Georgia`, `Garamond`, or `Palatino`.
-- No overlapping text over busy imagery, no filler copy ("Scroll to explore", bouncing arrows).
-- No emojis in UI chrome, no fabricated metrics/SLAs, no `LABEL // YEAR` clichés.
-- No AI copywriting buzzwords ("Elevate", "Seamless", "Unleash", "Next-Gen").
-- No header connection-status pill clutter (`Produck Connected` pill removed by user request).
-- No collapsed raw `<details><pre>JSON</pre></details>` hiding core trial evidence.
+- **Pixel Voxel Cards (`.pixel-card`):** Square `0px` corners, `2px solid #0F172A` border, hard offset drop shadow (`4px 4px 0 #60A5FA`), white fill.
+- **Secondary Blue Cards (`.pixel-card-blue`):** Square `0px` corners, `2px solid #1D4ED8` border, hard offset shadow (`4px 4px 0 #93C5FD`).
+- **Chunky Bevel Buttons (`.pixel-btn`):** Minecraft-style top white bevel, bottom dark bevel, `3px 3px 0 #0F172A` shadow; physically presses down `translate(2px, 2px)` on `:active`.
+- **Segmented Progress Bars (`.pixel-bar`):** Discrete blocky progress segments for Risk Score and Quant Reality Check comparisons.
+- **Visual Assets:** Inline `shape-rendering="crispEdges"` pixel-art SVGs only (`PixelMark`, `PixelScalesIcon`, `PixelBadgeIcon`). Zero raster photographs.
