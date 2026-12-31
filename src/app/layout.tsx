@@ -1,13 +1,18 @@
 import "./globals.css";
-import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { IBM_Plex_Mono, IBM_Plex_Sans, Newsreader } from "next/font/google";
+import { Cinzel, Oswald, IBM_Plex_Sans, IBM_Plex_Mono } from "next/font/google";
 
-const newsreader = Newsreader({
+const cinzel = Cinzel({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  style: ["normal", "italic"],
-  variable: "--font-display",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-cinzel",
+  display: "swap",
+});
+
+const oswald = Oswald({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-oswald",
   display: "swap",
 });
 
@@ -25,19 +30,22 @@ const ibmPlexMono = IBM_Plex_Mono({
   display: "swap",
 });
 
-export const metadata: Metadata = {
+export const metadata = {
   title: "Dossier Court — Live Evidence & Anti-Scam Engine",
   description:
-    "Courtroom-style claim verification powered by Produck dynamic route discovery and multi-service fallbacks.",
+    "Classical courtroom-style claim verification powered by Produck dynamic route discovery and multi-service fallbacks.",
 };
 
 export default function Layout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
-      className={`${newsreader.variable} ${ibmPlexSans.variable} ${ibmPlexMono.variable}`}
+      className={`${cinzel.variable} ${oswald.variable} ${ibmPlexSans.variable} ${ibmPlexMono.variable}`}
     >
-      <body className="antialiased selection:bg-[var(--accent-soft)] selection:text-[var(--text)]">
+      <body className="antialiased selection:bg-[var(--accent)] selection:text-[var(--accent-ink)]">
+        {/* Global classical film-grain & engraving atmospheric filter */}
+        <div className="grain-overlay" aria-hidden="true" />
+        <div className="vignette-overlay" aria-hidden="true" />
         {children}
       </body>
     </html>

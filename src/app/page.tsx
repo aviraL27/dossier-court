@@ -3,9 +3,9 @@
 import { useEffect, useState } from "react";
 import { fixtures } from "../lib/fixtures";
 import type { TrialReport } from "../lib/court/trial";
-import { CourtroomScene } from "../components/scene/CourtroomScene";
 import { SmoothScroll } from "../components/scene/SmoothScroll";
 import { ScrollProgress } from "../components/scene/ScrollProgress";
+import { CourtroomScene } from "../components/scene/CourtroomScene";
 import { TrialReportView } from "../components/dossier/TrialReportView";
 import { EditorialSections } from "../components/dossier/EditorialSections";
 import { verdictToTone } from "../components/dossier/utils";
@@ -73,7 +73,7 @@ export default function Home() {
           const payload = (await response.json()) as { error?: string };
           if (payload?.error) serverError = payload.error;
         } catch {
-          // Keep default error message
+          // Keep default message
         }
         throw new Error(serverError);
       }
@@ -88,199 +88,171 @@ export default function Home() {
     }
   }
 
-  const probeTokens =
-    probe.state === "ok"
-      ? {
-          color: "var(--verdict-safe)",
-          soft: "var(--verdict-safe-soft)",
-          border: "var(--verdict-safe-border)",
-          dot: "var(--verdict-safe)",
-        }
-      : probe.state === "down"
-        ? {
-            color: "var(--verdict-risk)",
-            soft: "var(--verdict-risk-soft)",
-            border: "var(--verdict-risk-border)",
-            dot: "var(--verdict-risk)",
-          }
-        : {
-            color: "var(--muted)",
-            soft: "color-mix(in oklch, var(--surface-elevated) 80%, transparent)",
-            border: "var(--border)",
-            dot: "var(--muted)",
-          };
-
   return (
     <SmoothScroll>
-      {/* Top Hairline Navigation */}
-      <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--bg)]/85 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-          <a
-            href="#top"
-            className="flex items-center gap-2.5 text-[var(--text)] transition hover:opacity-90"
-          >
-            <span
-              aria-hidden="true"
-              className="inline-flex h-7 w-7 items-center justify-center border border-[var(--accent)]/60 font-display text-sm font-semibold text-[var(--accent)]"
+      <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
+        {/* Sticky Classical Glass Header */}
+        <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--bg)]/80 backdrop-blur-md">
+          <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
+            <a
+              href="#top"
+              className="flex items-center gap-3 text-[var(--text)] transition hover:opacity-90"
             >
-              D
-            </span>
-            <span className="font-display text-lg font-medium tracking-[-0.015em]">
-              Dossier Court
-            </span>
-          </a>
+              <span className="flex h-8 w-8 items-center justify-center border border-[var(--accent)]/60 bg-[var(--accent-soft)] font-classical text-sm font-bold text-[var(--accent)]">
+                Δ
+              </span>
+              <span className="font-classical text-sm font-semibold uppercase tracking-[0.22em]">
+                Dossier Court
+              </span>
+            </a>
 
-          <nav
-            aria-label="Primary navigation"
-            className="hidden items-center gap-7 text-xs font-medium tracking-[0.06em] text-[var(--text-secondary)] md:flex"
-          >
-            <a
-              href="#trial-desk"
-              className="transition hover:text-[var(--text)]"
-            >
-              Trial Desk
-            </a>
-            <a
-              href="#how-it-works"
-              className="transition hover:text-[var(--text)]"
-            >
-              How It Works
-            </a>
-            <a
-              href="#reliability"
-              className="transition hover:text-[var(--text)]"
-            >
-              Reliability
-            </a>
-          </nav>
+            <nav className="hidden items-center gap-7 font-mono text-[11px] uppercase tracking-[0.18em] text-[var(--text-secondary)] md:flex">
+              <a
+                href="#trial-desk"
+                className="transition hover:text-[var(--accent)]"
+              >
+                Trial Desk
+              </a>
+              <a
+                href="#how-it-works"
+                className="transition hover:text-[var(--accent)]"
+              >
+                Chambers
+              </a>
+              <a
+                href="#reliability"
+                className="transition hover:text-[var(--accent)]"
+              >
+                Reliability
+              </a>
+            </nav>
 
-          <div
-            className="inline-flex items-center gap-2 rounded-full border px-3 py-1 font-mono text-[11px] tabular-nums"
-            style={{
-              color: probeTokens.color,
-              backgroundColor: probeTokens.soft,
-              borderColor: probeTokens.border,
-            }}
-          >
-            <span
-              className={`h-1.5 w-1.5 rounded-full ${
-                probe.state === "loading" ? "animate-pulse" : ""
+            <div
+              className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 font-mono text-[11px] tabular-nums ${
+                probe.state === "ok"
+                  ? "border-[var(--verdict-safe)]/40 bg-[var(--verdict-safe)]/10 text-[var(--verdict-safe)]"
+                  : probe.state === "down"
+                    ? "border-[var(--verdict-risk)]/40 bg-[var(--verdict-risk)]/10 text-[var(--verdict-risk)]"
+                    : "border-[var(--border)] bg-[var(--surface)] text-[var(--muted)]"
               }`}
-              style={{ backgroundColor: probeTokens.dot }}
-            />
-            <span className="whitespace-nowrap">
+            >
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  probe.state === "ok"
+                    ? "bg-[var(--verdict-safe)]"
+                    : probe.state === "down"
+                      ? "bg-[var(--verdict-risk)]"
+                      : "animate-pulse bg-[var(--accent)]"
+                }`}
+              />
               {probe.state === "ok"
                 ? `Produck Connected · ${probe.providers} APIs`
                 : probe.state === "down"
                   ? "Produck Unavailable"
                   : "Checking Produck…"}
-            </span>
+            </div>
           </div>
-        </div>
-        <ScrollProgress className="h-[2px] w-full" />
-      </header>
+          <ScrollProgress />
+        </header>
 
-      <main
-        id="top"
-        className="mx-auto max-w-6xl px-4 sm:px-6"
-      >
-        {/* Hero Band */}
-        <section className="relative py-14 lg:py-20">
+        {/* Full-Bleed Classical Greek Hero Stage (Hermes-style full-bleed art + overlapping app frame) */}
+        <section
+          id="top"
+          className="relative overflow-hidden border-b border-[var(--border)]"
+        >
+          {/* Full-bleed Themis Statue Plate */}
+          <img
+            src="/images/themis-hero.jpg"
+            alt="Classical obsidian and gold statue of Themis holding balanced scales"
+            className="classical-filter pointer-events-none absolute inset-0 h-full w-full object-cover object-[72%_20%]"
+          />
+          {/* Atmospheric Engraving & Chiaroscuro Filters */}
           <div
             aria-hidden="true"
-            className="chambers-grid pointer-events-none absolute inset-x-[-2rem] inset-y-0 -z-10 opacity-70"
+            className="engraving-scanlines pointer-events-none absolute inset-0 opacity-45"
           />
-          <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[var(--bg-deep)] via-[var(--bg-deep)]/82 to-transparent"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--bg)] via-transparent to-[var(--bg-deep)]/55"
+          />
+
+          <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-10 px-4 pt-16 pb-28 sm:px-6 lg:grid-cols-12 lg:px-8 lg:pt-24 lg:pb-36">
             <div className="reveal-up lg:col-span-7">
-              <p className="eyebrow">
-                Quackathon 2026 · Live Produck MCP Router
-              </p>
-              <h1 className="hero-title mt-4 font-display font-medium text-[var(--text)]">
-                Put every pitch on trial before it costs you.
+              <div className="inline-flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.26em] text-[var(--accent)]">
+                <span className="h-px w-8 bg-[var(--accent)]" />
+                Quackathon 2026 · Open Track
+              </div>
+
+              <h1 className="font-poster gold-text mt-5 text-[clamp(3rem,7.2vw,5.6rem)] font-bold leading-[0.94]">
+                Put Every Pitch
+                <br />
+                On Trial.
               </h1>
-              <p className="mt-5 max-w-[54ch] text-base leading-relaxed text-[var(--text-secondary)]">
-                Paste any suspicious WhatsApp forward, guaranteed-return claim,
-                company URL, or YouTube link. Four parallel courtroom roles
-                verify it against live registries, market baselines, and web
-                warnings—with full failover transparency.
+
+              <p className="font-classical mt-4 text-sm uppercase tracking-[0.2em] text-[var(--accent)]/90 sm:text-base">
+                Themis · Autonomous Evidence Tribunal
               </p>
+
+              <p className="mt-5 max-w-[52ch] text-base leading-relaxed text-[var(--text-secondary)]">
+                Paste a suspicious WhatsApp forward, guaranteed-return URL, or
+                YouTube reel. Four parallel courtroom chambers cross-examine
+                identity, market math, and live warnings through Produck&apos;s
+                hosted MCP router.
+              </p>
+
               <div className="mt-8 flex flex-wrap items-center gap-4">
                 <a
                   href="#trial-desk"
-                  className="inline-flex items-center justify-center rounded-md bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-[var(--accent-ink)] transition hover:bg-[var(--accent-hover)]"
+                  className="inline-flex items-center gap-2 border border-[var(--accent)] bg-[var(--accent)] px-6 py-3 font-poster text-sm font-semibold tracking-[0.12em] text-[var(--accent-ink)] transition hover:bg-[var(--accent-hover)]"
                 >
-                  Open Trial Desk
+                  Enter Trial Chamber
                 </a>
                 <a
                   href="#reliability"
-                  className="inline-flex items-center gap-2 rounded-md border border-[var(--border-strong)] px-4 py-2.5 text-sm font-medium text-[var(--text-secondary)] transition hover:border-[var(--accent)]/60 hover:text-[var(--text)]"
+                  className="inline-flex items-center gap-2 border border-[var(--border-strong)] bg-[var(--bg)]/55 px-6 py-3 font-poster text-sm font-medium tracking-[0.12em] text-[var(--text)] backdrop-blur-sm transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
                 >
-                  See Failover Trace
-                  <span aria-hidden="true" className="text-[var(--accent)]">
-                    ↓
-                  </span>
+                  View Failover Doctrine
                 </a>
               </div>
-              <dl className="mt-10 grid max-w-lg grid-cols-3 gap-6 border-t border-[var(--border)] pt-6">
-                <div>
-                  <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--muted)]">
-                    Roles
-                  </dt>
-                  <dd className="mt-1 font-mono text-lg font-medium tabular-nums text-[var(--text)]">
-                    04
-                  </dd>
-                </div>
-                <div>
-                  <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--muted)]">
-                    Discovery
-                  </dt>
-                  <dd className="mt-1 font-mono text-lg font-medium text-[var(--text)]">
-                    Dynamic
-                  </dd>
-                </div>
-                <div>
-                  <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--muted)]">
-                    Failover
-                  </dt>
-                  <dd className="mt-1 font-mono text-lg font-medium text-[var(--text)]">
-                    Tavily → Exa
-                  </dd>
-                </div>
-              </dl>
             </div>
 
-            <div className="reveal-up reveal-delay-2 lg:col-span-5">
-              <div className="relative mx-auto aspect-square w-full max-w-[420px]">
+            {/* Subtle Floating 3D Astrolabe Seal Layered Beside Themis */}
+            <div className="hidden lg:col-span-5 lg:flex lg:justify-end">
+              <div className="w-full max-w-[360px] opacity-90 drop-shadow-[0_0_40px_rgba(207,160,82,0.12)]">
                 <CourtroomScene
                   verdictTone={verdictToTone(report?.verdict)}
                   isBusy={busy}
-                  className="h-full w-full"
                 />
               </div>
             </div>
           </div>
         </section>
 
-        {/* Trial Desk Intake Section */}
-        <section
-          id="trial-desk"
-          className="scroll-mt-24 space-y-6 border-t border-[var(--border)] py-12 lg:py-16"
-        >
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <p className="eyebrow">Trial Desk</p>
-              <h2 className="mt-1.5 font-display text-3xl font-medium tracking-[-0.02em] text-[var(--text)] sm:text-4xl">
-                Submit a claim for examination
-              </h2>
+        {/* Overlapping Hermes-Style App Window: The Trial Desk */}
+        <main className="relative z-20 mx-auto -mt-20 max-w-6xl space-y-8 px-4 pb-20 sm:px-6 lg:px-8">
+          <section
+            id="trial-desk"
+            className="temple-frame corner-ticks p-6 shadow-[0_32px_90px_rgba(0,0,0,0.65)] sm:p-8"
+          >
+            {/* Window Top Bar */}
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-4">
+              <div className="flex items-center gap-3">
+                <span className="h-2 w-2 rounded-full bg-[var(--accent)]" />
+                <span className="font-classical text-xs uppercase tracking-[0.24em] text-[var(--accent)]">
+                  Chamber Intake · Docket Filing
+                </span>
+              </div>
+              <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--muted)]">
+                Live Discovery · 55 Seeded APIs
+              </span>
             </div>
-            <p className="font-mono text-[11px] tabular-nums text-[var(--muted)]">
-              Max 16,000 chars · Live MCP execution
-            </p>
-          </div>
 
-          <div className="hairline-card p-5 sm:p-6">
             <form
-              className="space-y-4"
+              className="space-y-5"
               onSubmit={(e) => {
                 e.preventDefault();
                 void run();
@@ -288,8 +260,8 @@ export default function Home() {
             >
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <label
-                  className="text-sm font-medium text-[var(--text)]"
                   htmlFor="pitch"
+                  className="font-poster text-sm tracking-[0.1em] text-[var(--text)]"
                 >
                   Forwarded pitch, webpage URL, or YouTube link
                 </label>
@@ -302,7 +274,7 @@ export default function Home() {
                         setInput(f.input);
                         setNotice(null);
                       }}
-                      className="rounded-md border border-[var(--border)] bg-[var(--bg-deep)] px-2.5 py-1 text-xs text-[var(--text-secondary)] transition hover:border-[var(--accent)]/70 hover:text-[var(--accent)]"
+                      className="border border-[var(--border)] bg-[var(--bg-deep)]/80 px-3 py-1 font-mono text-[11px] text-[var(--text-secondary)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
                     >
                       {f.title}
                     </button>
@@ -317,17 +289,17 @@ export default function Home() {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Paste a suspicious WhatsApp forward, guaranteed-return pitch, company URL, or YouTube link…"
-                className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg-deep)] p-3.5 text-sm leading-relaxed text-[var(--text)] placeholder:text-[var(--muted)]/75 focus:border-[var(--accent)] focus:outline-none"
+                className="w-full border border-[var(--border)] bg-[var(--bg-deep)]/95 p-4 text-sm leading-relaxed text-[var(--text)] placeholder:text-[var(--muted)]/70 focus:border-[var(--accent)] focus:outline-none"
                 rows={4}
               />
 
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <label className="inline-flex flex-wrap items-center gap-2.5 text-xs text-[var(--text-secondary)]">
-                  <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--muted)]">
+              <div className="flex flex-col gap-4 pt-1 sm:flex-row sm:items-center sm:justify-between">
+                <label className="inline-flex flex-wrap items-center gap-3 text-xs text-[var(--text-secondary)]">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--muted)]">
                     Demo Reliability Test
                   </span>
                   <select
-                    className="rounded-md border border-[var(--border)] bg-[var(--bg-deep)] px-3 py-2 text-xs text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
+                    className="border border-[var(--border)] bg-[var(--bg-deep)] px-3 py-2 font-mono text-xs text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
                     value={fault}
                     onChange={(e) => setFault(e.target.value)}
                   >
@@ -344,38 +316,23 @@ export default function Home() {
                 <button
                   type="submit"
                   disabled={busy || !input.trim()}
-                  className="inline-flex items-center justify-center gap-2 rounded-md bg-[var(--accent)] px-6 py-2.5 text-sm font-semibold text-[var(--accent-ink)] transition hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:opacity-45"
+                  className="inline-flex items-center justify-center border border-[var(--accent)] bg-[var(--accent)] px-7 py-3 font-poster text-sm font-semibold tracking-[0.16em] text-[var(--accent-ink)] transition hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:opacity-45"
                 >
-                  {busy && (
-                    <span
-                      aria-hidden="true"
-                      className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[var(--accent-ink)]/30 border-t-[var(--accent-ink)]"
-                    />
-                  )}
-                  {busy ? "Running live trial…" : "Run Trial"}
+                  {busy ? "Convening Tribunal…" : "Run Trial"}
                 </button>
               </div>
             </form>
-          </div>
+          </section>
 
-          {/* Distinct Error vs Success Banner */}
+          {/* Distinct Status / Error Banner */}
           {notice && (
             <div
               role={notice.kind === "error" ? "alert" : "status"}
-              className="rounded-lg border px-4 py-3 text-sm"
-              style={
+              className={`border px-4 py-3 text-sm ${
                 notice.kind === "error"
-                  ? {
-                      color: "var(--verdict-risk)",
-                      backgroundColor: "var(--verdict-risk-soft)",
-                      borderColor: "var(--verdict-risk-border)",
-                    }
-                  : {
-                      color: "var(--verdict-safe)",
-                      backgroundColor: "var(--verdict-safe-soft)",
-                      borderColor: "var(--verdict-safe-border)",
-                    }
-              }
+                  ? "border-[var(--verdict-risk)]/45 bg-[var(--verdict-risk)]/10 text-[var(--text)]"
+                  : "border-[var(--verdict-safe)]/45 bg-[var(--verdict-safe)]/10 text-[var(--text)]"
+              }`}
             >
               {notice.text}
             </div>
@@ -383,19 +340,16 @@ export default function Home() {
 
           {/* Loading State */}
           {busy && (
-            <div className="hairline-card p-6">
-              <div className="flex items-center gap-3 text-sm text-[var(--accent)]">
+            <section className="temple-frame p-6">
+              <div className="flex items-center gap-3 font-mono text-xs uppercase tracking-[0.16em] text-[var(--accent)]">
                 <span className="h-2 w-2 animate-ping rounded-full bg-[var(--accent)]" />
-                <span>
-                  Discovering live routes via Produck{" "}
-                  <code className="font-mono text-xs">/search</code> and
-                  executing parallel courtroom roles…
-                </span>
+                Discovering live routes via Produck /search &amp; executing four
+                parallel chambers…
               </div>
-            </div>
+            </section>
           )}
 
-          {/* Open-by-default Trial Report */}
+          {/* Live Trial Report (open by default) */}
           {report && (
             <TrialReportView
               report={report}
@@ -403,11 +357,11 @@ export default function Home() {
               onCopyError={(text) => setNotice({ kind: "error", text })}
             />
           )}
-        </section>
+        </main>
 
-        {/* Editorial Protocol, Reliability & Footer */}
+        {/* Classical Columns Feature Band + Reliability Doctrine + Temple Footer */}
         <EditorialSections />
-      </main>
+      </div>
     </SmoothScroll>
   );
 }
