@@ -1,18 +1,18 @@
 import "./globals.css";
 import type { ReactNode } from "react";
-import { Fraunces, Outfit, JetBrains_Mono } from "next/font/google";
+import { Space_Grotesk, Silkscreen, JetBrains_Mono } from "next/font/google";
 
-const fraunces = Fraunces({
+const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-fraunces",
+  weight: ["500", "600", "700"],
+  variable: "--font-space-grotesk",
   display: "swap",
 });
 
-const outfit = Outfit({
+const silkscreen = Silkscreen({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-outfit",
+  weight: ["400", "700"],
+  variable: "--font-silkscreen",
   display: "swap",
 });
 
@@ -24,7 +24,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata = {
-  title: "Dossier Court — Claim Verification & Evidence Tribunal",
+  title: "Dossier Court — Pixel Evidence Workbench",
   description:
     "Verify forwarded investment pitches, URLs, and YouTube reels across live public registries, market data, and resilient fallbacks.",
 };
@@ -33,10 +33,9 @@ export default function Layout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
-      className={`${fraunces.variable} ${outfit.variable} ${jetbrainsMono.variable}`}
+      className={`${spaceGrotesk.variable} ${silkscreen.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="antialiased selection:bg-[var(--accent)] selection:text-[var(--accent-ink)]">
-        <div className="paper-grain" aria-hidden="true" />
+      <body className="antialiased selection:bg-[var(--accent)] selection:text-white">
         {children}
       </body>
     </html>
