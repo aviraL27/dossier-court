@@ -45,14 +45,14 @@ export function TrialReportView({
       {/* Verdict Banner + Metrics */}
       <section
         aria-label="Trial Verdict"
-        className="rounded-xl border bg-[var(--surface)] p-6 lg:p-7"
+        className="rounded-none border-2 shadow-[4px_4px_0_#60a5fa] bg-[var(--surface)] p-6 lg:p-7"
         style={{ borderColor: verdictStyle.border }}
       >
         <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="space-y-2.5">
             <div className="flex flex-wrap items-center gap-3">
               <span
-                className="inline-flex items-center rounded-full border px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.14em]"
+                className="inline-flex items-center rounded-none border-2 px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.14em]"
                 style={{
                   color: verdictStyle.color,
                   backgroundColor: verdictStyle.soft,
@@ -113,7 +113,7 @@ export function TrialReportView({
 
         {/* Color-coded Risk Meter */}
         <div
-          className="mt-6 h-2 w-full overflow-hidden rounded-full bg-[var(--bg-deep)]"
+          className="mt-6 h-2 w-full overflow-hidden rounded-none border-2 border-[var(--ink-border)] bg-[var(--bg-deep)]"
           role="progressbar"
           aria-valuenow={report.riskScore}
           aria-valuemin={0}
@@ -121,7 +121,7 @@ export function TrialReportView({
           aria-label="Risk score meter"
         >
           <div
-            className="h-full rounded-full transition-all duration-700 ease-out"
+            className="pixel-bar-mask h-full rounded-none transition-all duration-700 ease-out"
             style={{
               width: `${Math.max(3, Math.min(100, report.riskScore))}%`,
               backgroundColor: verdictStyle.barBg,
@@ -137,7 +137,7 @@ export function TrialReportView({
               return (
                 <span
                   key={`${f.reason}-${idx}`}
-                  className="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 font-mono text-[11px] tabular-nums"
+                  className="inline-flex items-center gap-1.5 rounded-none border-2 px-2.5 py-1 font-mono text-[11px] tabular-nums"
                   style={{
                     color: isRisk
                       ? "var(--verdict-risk)"
@@ -209,7 +209,7 @@ export function TrialReportView({
               <TiltCard
                 key={key}
                 maxTiltDeg={4.5}
-                className="flex h-full flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 transition-colors hover:border-[var(--border-strong)]"
+                className="flex h-full flex-col justify-between rounded-none border-2 border-[var(--ink-border)] shadow-[4px_4px_0_#93c5fd] bg-[var(--surface)] p-4 transition-colors hover:border-[var(--border-strong)]"
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
@@ -222,7 +222,7 @@ export function TrialReportView({
                       </p>
                     </div>
                     <span
-                      className="shrink-0 rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold tracking-wider"
+                      className="shrink-0 rounded-none border-2 px-2 py-0.5 font-mono text-[10px] font-semibold tracking-wider"
                       style={{
                         color: badge.tokens.color,
                         backgroundColor: badge.tokens.soft,
@@ -267,7 +267,7 @@ export function TrialReportView({
             </div>
             {quant.multipleVsBaseline != null && (
               <span
-                className="rounded-full border px-3 py-1 font-mono text-xs font-semibold tabular-nums"
+                className="rounded-none border-2 px-3 py-1 font-mono text-xs font-semibold tabular-nums"
                 style={{
                   color: "var(--verdict-risk)",
                   backgroundColor: "var(--verdict-risk-soft)",
@@ -295,9 +295,9 @@ export function TrialReportView({
                   {formatPct(quant.promisedAnnualSimplePct)} / yr
                 </span>
               </div>
-              <div className="h-2.5 w-full overflow-hidden rounded-full bg-[var(--bg-deep)]">
+              <div className="h-2.5 w-full overflow-hidden rounded-none border-2 border-[var(--ink-border)] bg-[var(--bg-deep)]">
                 <div
-                  className="h-full rounded-full transition-all duration-700"
+                  className="pixel-bar-mask h-full rounded-none transition-all duration-700"
                   style={{
                     width: `${promisedWidth}%`,
                     backgroundColor: "var(--verdict-risk)",
@@ -318,9 +318,9 @@ export function TrialReportView({
                   {formatPct(quant.baselineAnnualPct)} / yr
                 </span>
               </div>
-              <div className="h-2.5 w-full overflow-hidden rounded-full bg-[var(--bg-deep)]">
+              <div className="h-2.5 w-full overflow-hidden rounded-none border-2 border-[var(--ink-border)] bg-[var(--bg-deep)]">
                 <div
-                  className="h-full rounded-full transition-all duration-700"
+                  className="pixel-bar-mask h-full rounded-none transition-all duration-700"
                   style={{
                     width: `${baselineWidth}%`,
                     backgroundColor: "var(--verdict-safe)",
@@ -349,7 +349,7 @@ export function TrialReportView({
         className="grid gap-4 md:grid-cols-2"
       >
         <div
-          className="rounded-xl border bg-[var(--surface)] p-6"
+          className="rounded-none border-2 shadow-[4px_4px_0_#60a5fa] bg-[var(--surface)] p-6"
           style={{ borderColor: "var(--verdict-risk-border)" }}
         >
           <h2
@@ -366,7 +366,7 @@ export function TrialReportView({
         </div>
 
         <div
-          className="rounded-xl border bg-[var(--surface)] p-6"
+          className="rounded-none border-2 shadow-[4px_4px_0_#60a5fa] bg-[var(--surface)] p-6"
           style={{ borderColor: "var(--verdict-safe-border)" }}
         >
           <h2
@@ -386,7 +386,7 @@ export function TrialReportView({
       {/* Family WhatsApp Reality Check Card */}
       <section
         aria-label="Family WhatsApp Reality Check Card"
-        className="rounded-xl border bg-[var(--surface)] p-6"
+        className="rounded-none border-2 shadow-[4px_4px_0_#60a5fa] bg-[var(--surface)] p-6"
         style={{ borderColor: "color-mix(in oklch, var(--accent) 34%, transparent)" }}
       >
         <div className="mb-3.5 flex flex-wrap items-center justify-between gap-3">
@@ -398,7 +398,7 @@ export function TrialReportView({
           </div>
           <button
             type="button"
-            className="rounded-md border border-[var(--accent)]/60 bg-[var(--accent-soft)] px-3.5 py-2 text-xs font-semibold text-[var(--accent)] transition hover:border-[var(--accent)] hover:bg-[var(--accent)]/20"
+            className="rounded-none border border-[var(--accent)]/60 bg-[var(--accent-soft)] px-3.5 py-2 text-xs font-semibold text-[var(--accent)] transition hover:border-[var(--accent)] hover:bg-[var(--accent)]/20"
             onClick={async () => {
               try {
                 await navigator.clipboard.writeText(report.whatsappCard);
@@ -567,7 +567,7 @@ export function TrialReportView({
                       {e.id}
                     </span>
                     <span
-                      className="rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold"
+                      className="rounded-none border-2 px-2 py-0.5 font-mono text-[10px] font-semibold"
                       style={{
                         color: stanceTokens.color,
                         backgroundColor: stanceTokens.soft,
