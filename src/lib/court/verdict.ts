@@ -1,0 +1,35 @@
+import type {Claims} from './intake';
+import type {Exhibit} from './evidence';
+import { quantify } from './quant';
+export function assess(c:Claims,exhibits:Exhibit[],q=quantify(c)) {
+  const factors:{reason:string;points:number;exhibitId?:string}[]=[];
+  const signal=(s:string)=>exhibits.find(e=>e.signal===s);
+  const add=(reason:string,points:number,e?:Exhibit)=>factors.push({reason,points,exhibitId:e?.id});
+  const intake=exhibits.find(e=>e.role==='bailiff');
+  const unrealistic=(q.multipleVsBaseline??0)>5 || (q.promisedAnnualSimplePct??0)>50;
+  if(unrealistic) add('Promised return exceeds the annual threshold',30,signal('annual'));
+  if(c.guaranteedLanguage) add('Guarantee or no-loss language',20,intake);
+  if(c.urgencyLanguage) add('High-pressure language',15,intake);
+  if(signal('noLei') && c.regulatorsClaimed.length && ['fx','equity','deposit','crypto'].includes(c.assetType)) add('Claimed regulated firm has no matching LEI',15,signal('noLei'));
+  const searched=exhibits.find(e=>['tavily','exa'].includes(e.provider) && e.stance!=='DEGRADED');
+  if(searched && c.regulatorsClaimed.some(r=>!signal('official:'+r))) add('Regulator claim lacks matching official evidence in these results',10,searched);
+  if(signal('warning')) add('Search warning names the subject',20,signal('warning'));
+  const established=!!(signal('active') && signal('established'));
+  if(established) add('Active legal identity and matching public reference',-20,signal('active'));
+  if(!unrealistic && (q.promisedAnnualSimplePct??0)<=20 && !c.urgencyLanguage && !c.guaranteedLanguage) add('No high return, urgency or guarantee identified',-10,intake);
+  const riskScore=Math.min(100,Math.max(0,factors.reduce((sum,x)=>sum+x.points,0)));
+  const verdict=riskScore>=70?'HIGH RISK':riskScore>=45?'SUSPICIOUS':riskScore>=25 || !established || !searched ? 'INCONCLUSIVE':'LIKELY LEGITIMATE';
+  const brief=(sign:number)=>factors.filter(f=>f.points*sign>0).map(f=>f.reason+(f.exhibitId?' ['+f.exhibitId+']':''));
+  const prosecutorBrief=brief(1), defenseBrief=brief(-1);
+  if(!prosecutorBrief.length) prosecutorBrief.push('No scored adverse evidence found.');
+  if(!defenseBrief.length) defenseBrief.push('No scored mitigating evidence found.');
+  if(riskScore<25 && verdict==='INCONCLUSIVE') defenseBrief.push('Available checks are insufficient for a positive identity assessment.');
+  return {riskScore,verdict,factors,prosecutorBrief,defenseBrief};
+}
+export function card(c:Claims,decision:ReturnType<typeof assess>,exhibits:Exhibit[]) {
+  const evidence=[...exhibits.filter(e=>e.signal==='annual'||e.stance==='PROSECUTION'||e.stance==='DEFENSE'),...exhibits.filter(e=>e.role!=='bailiff' && e.stance==='NEUTRAL')];
+  const unavailable=[...new Set(exhibits.filter(e=>e.stance==='DEGRADED').map(e=>e.provider))];
+  return ['Family reality check',decision.verdict+' · '+decision.riskScore+'/100','Claim: '+c.rawText.replace(/\s+/g,' ').slice(0,180),
+    ...evidence.slice(0,3).map(e=>'• '+e.summary.slice(0,180)+' ('+e.provider+', '+e.id+')'),
+    'Verify the offer directly with the institution before sending money.',unavailable.length?'Unavailable checks: '+unavailable.join(', '):''].filter(Boolean).join('\n');
+}
