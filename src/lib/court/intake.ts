@@ -82,7 +82,9 @@ export function extract(text: string, source?: URL): Claims {
   const ret = content.match(
     /\b(\d+(?:\.\d+)?)\s*%\s*(?:returns?\s*)?(?:(?:per|a|every|each)\s+|\/\s*)?(daily|days?|weekly|weeks?|monthly|months?|yearly|years?|annually|annual|p\.a\.)\b/i,
   );
-  const period = ret?.[2].toLowerCase();
+  const percent = Number(ret?.[1]);
+  const hasReturn = Number.isFinite(percent * 365);
+  const period = hasReturn ? ret?.[2].toLowerCase() : undefined;
   const coin = content
     .match(/\b(bitcoin|btc|ethereum|eth|aave|solana)\b/i)?.[0]
     .toLowerCase();
@@ -114,7 +116,7 @@ export function extract(text: string, source?: URL): Claims {
         : coin === "eth"
           ? "ethereum"
           : (coin ?? symbol),
-    promisedReturnPct: ret ? Number(ret[1]) : undefined,
+    promisedReturnPct: hasReturn ? percent : undefined,
     returnPeriod: period
       ? /^d/.test(period)
         ? "daily"

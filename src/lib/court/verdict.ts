@@ -56,7 +56,10 @@ export function assess(c: Claims, exhibits: Exhibit[], q = quantify(c)) {
       ? "HIGH RISK"
       : riskScore >= 45
         ? "SUSPICIOUS"
-        : riskScore >= 25 || !established || !searched
+        : riskScore >= 25 ||
+            !established ||
+            !searched ||
+            factors.some((f) => f.points > 0)
           ? "INCONCLUSIVE"
           : "LIKELY LEGITIMATE";
   const brief = (sign: number) =>
@@ -71,7 +74,7 @@ export function assess(c: Claims, exhibits: Exhibit[], q = quantify(c)) {
     defenseBrief.push("No scored mitigating evidence found.");
   if (riskScore < 25 && verdict === "INCONCLUSIVE")
     defenseBrief.push(
-      "Available checks are insufficient for a positive identity assessment.",
+      "Available evidence is insufficient to clear this pitch.",
     );
   return { riskScore, verdict, factors, prosecutorBrief, defenseBrief };
 }
