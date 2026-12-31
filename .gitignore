@@ -19,3 +19,7 @@ build/
 # OS / Editor
 .DS_Store
 Thumbs.db
+
+.cache/
+*.tsbuildinfo
+next-env.d.ts
