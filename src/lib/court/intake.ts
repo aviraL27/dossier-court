@@ -1,44 +1,144 @@
-import { z } from 'zod';
+import { z } from "zod";
 
 export const faultSchema = z.object({
-  failProviders: z.array(z.enum(['tavily','companyenrich','firecrawl','supadata','apollo','exa','gleif','frankfurter','finnhub','twelve-data','coingecko','defillama','wikipedia'])).max(14),
-  mode: z.enum(['429','timeout'])
+  failProviders: z
+    .array(
+      z.enum([
+        "tavily",
+        "companyenrich",
+        "firecrawl",
+        "supadata",
+        "apollo",
+        "exa",
+        "gleif",
+        "frankfurter",
+        "finnhub",
+        "twelve-data",
+        "coingecko",
+        "defillama",
+        "wikipedia",
+      ]),
+    )
+    .max(14),
+  mode: z.enum(["429", "timeout"]),
 });
 export type Fault = z.infer<typeof faultSchema>;
-export const trialInput = z.object({ input: z.string().trim().min(1).max(16000), faultInjection: faultSchema.optional() });
+export const trialInput = z.object({
+  input: z.string().trim().min(1).max(16000),
+  faultInjection: faultSchema.optional(),
+});
 export const claimsSchema = z.object({
-  rawText: z.string(), inputKind: z.enum(['url','youtube','text']), sourceUrl:z.string().optional(),
-  entityName:z.string().optional(), domain:z.string().optional(), tickerOrCoin:z.string().optional(),
-  assetType:z.enum(['fx','crypto','equity','deposit','job_fee','unknown']),
-  promisedReturnPct:z.number().optional(), returnPeriod:z.enum(['daily','weekly','monthly','yearly']).optional(),
-  guaranteedLanguage:z.boolean(), urgencyLanguage:z.boolean(), regulatorsClaimed:z.array(z.string()),
-  currencyPair:z.object({base:z.string(),quote:z.string()}).optional()
+  rawText: z.string(),
+  inputKind: z.enum(["url", "youtube", "text"]),
+  sourceUrl: z.string().optional(),
+  entityName: z.string().optional(),
+  domain: z.string().optional(),
+  tickerOrCoin: z.string().optional(),
+  assetType: z.enum([
+    "fx",
+    "crypto",
+    "equity",
+    "deposit",
+    "job_fee",
+    "unknown",
+  ]),
+  promisedReturnPct: z.number().optional(),
+  returnPeriod: z.enum(["daily", "weekly", "monthly", "yearly"]).optional(),
+  guaranteedLanguage: z.boolean(),
+  urgencyLanguage: z.boolean(),
+  regulatorsClaimed: z.array(z.string()),
+  currencyPair: z.object({ base: z.string(), quote: z.string() }).optional(),
 });
 export type Claims = z.infer<typeof claimsSchema>;
-export function webUrl(text:string) {
+export function webUrl(text: string) {
   try {
     const url = new URL(text);
-    if (['http:','https:'].includes(url.protocol) && !url.username && !url.password && !/\s/.test(text)) return url;
+    if (
+      ["http:", "https:"].includes(url.protocol) &&
+      !url.username &&
+      !url.password &&
+      !/\s/.test(text)
+    )
+      return url;
   } catch {}
 }
-export function extract(text:string, source?:URL):Claims {
+export function extract(text: string, source?: URL): Claims {
   const url = source ?? webUrl(text);
   const youtube = url && /(^|\.)(youtube\.com|youtu\.be)$/i.test(url.hostname);
-  const content = text === url?.href || (!source && url) ? '' : text;
-  const domain = content.match(/\b(?:[a-z\d-]+\.)+(?:com|org|net|in|io|co)\b/i)?.[0] ?? (!youtube ? url?.hostname : undefined);
-  const name = content.match(/(?:company|entity|firm)\s*:\s*([^\n;|]{2,80})/i)?.[1]?.trim()
-    ?? content.match(/\b(?:[A-Z][\w'-]* ){1,4}(?:Inc\.?|Bank|Capital|Finance|Investments|Markets|Ltd\.?)\b/)?.[0];
-  const pair = content.match(/\b(USD|INR|EUR|GBP|JPY|CHF|AUD|CAD)\s*[/\-]\s*(USD|INR|EUR|GBP|JPY|CHF|AUD|CAD)\b/i);
-  const ret = content.match(/\b(\d+(?:\.\d+)?)\s*%\s*(?:returns?\s*)?(?:(?:per|a|every|each)\s+|\/\s*)?(daily|days?|weekly|weeks?|monthly|months?|yearly|years?|annually|annual|p\.a\.)\b/i);
+  const content = text === url?.href || (!source && url) ? "" : text;
+  const domain =
+    content.match(/\b(?:[a-z\d-]+\.)+(?:com|org|net|in|io|co)\b/i)?.[0] ??
+    (!youtube ? url?.hostname : undefined);
+  const name =
+    content
+      .match(/(?:company|entity|firm)\s*:\s*([^\n;|]{2,80})/i)?.[1]
+      ?.trim() ??
+    content.match(
+      /\b(?:[A-Z][\w'-]* ){1,4}(?:Inc\.?|Bank|Capital|Finance|Investments|Markets|Ltd\.?)\b/,
+    )?.[0];
+  const pair = content.match(
+    /\b(USD|INR|EUR|GBP|JPY|CHF|AUD|CAD)\s*[/\-]\s*(USD|INR|EUR|GBP|JPY|CHF|AUD|CAD)\b/i,
+  );
+  const ret = content.match(
+    /\b(\d+(?:\.\d+)?)\s*%\s*(?:returns?\s*)?(?:(?:per|a|every|each)\s+|\/\s*)?(daily|days?|weekly|weeks?|monthly|months?|yearly|years?|annually|annual|p\.a\.)\b/i,
+  );
   const period = ret?.[2].toLowerCase();
-  const coin = content.match(/\b(bitcoin|btc|ethereum|eth|aave|solana)\b/i)?.[0].toLowerCase();
-  const symbol = content.match(/(?:\$|ticker[: ]+|NASDAQ:\s*)([A-Z]{1,6})\b/)?.[1];
-  const assetType = coin || /\b(crypto|defi|token)\b/i.test(content) ? 'crypto' : pair || /\b(fx|forex)\b/i.test(content) ? 'fx' : symbol || /\b(stock|shares|equity)\b/i.test(content) ? 'equity' : /deposit/i.test(content) ? 'deposit' : /job|recruit/i.test(content) ? 'job_fee' : 'unknown';
-  return claimsSchema.parse({rawText:text,inputKind:url ? youtube ? 'youtube' : 'url' : 'text',sourceUrl:url?.href,domain,entityName:name,assetType,
-    tickerOrCoin:coin === 'btc' ? 'bitcoin' : coin === 'eth' ? 'ethereum' : coin ?? symbol,
-    promisedReturnPct:ret ? Number(ret[1]) : undefined, returnPeriod:period ? /^d/.test(period)?'daily':/^w/.test(period)?'weekly':/^m/.test(period)?'monthly':'yearly':undefined,
-    currencyPair:pair && {base:pair[1].toUpperCase(),quote:pair[2].toUpperCase()} || undefined,
-    guaranteedLanguage:/\b(guaranteed?|risk[- ]free|no loss|100% safe|(?:rbi|sebi) approved)\b/i.test(content),
-    urgencyLanguage:/\b(limited slots|dm (?:now|fast)|act (?:now|fast)|last \d+ hours?|today only)\b/i.test(content),
-    regulatorsClaimed:[...new Set(content.match(/\b(RBI|SEBI|FCA|SEC)\b/gi)?.map(x=>x.toUpperCase()))]});
+  const coin = content
+    .match(/\b(bitcoin|btc|ethereum|eth|aave|solana)\b/i)?.[0]
+    .toLowerCase();
+  const symbol = content.match(
+    /(?:\$|ticker[: ]+|NASDAQ:\s*)([A-Z]{1,6})\b/,
+  )?.[1];
+  const assetType =
+    coin || /\b(crypto|defi|token)\b/i.test(content)
+      ? "crypto"
+      : pair || /\b(fx|forex)\b/i.test(content)
+        ? "fx"
+        : symbol || /\b(stock|shares|equity)\b/i.test(content)
+          ? "equity"
+          : /deposit/i.test(content)
+            ? "deposit"
+            : /job|recruit/i.test(content)
+              ? "job_fee"
+              : "unknown";
+  return claimsSchema.parse({
+    rawText: text,
+    inputKind: url ? (youtube ? "youtube" : "url") : "text",
+    sourceUrl: url?.href,
+    domain,
+    entityName: name,
+    assetType,
+    tickerOrCoin:
+      coin === "btc"
+        ? "bitcoin"
+        : coin === "eth"
+          ? "ethereum"
+          : (coin ?? symbol),
+    promisedReturnPct: ret ? Number(ret[1]) : undefined,
+    returnPeriod: period
+      ? /^d/.test(period)
+        ? "daily"
+        : /^w/.test(period)
+          ? "weekly"
+          : /^m/.test(period)
+            ? "monthly"
+            : "yearly"
+      : undefined,
+    currencyPair:
+      (pair && { base: pair[1].toUpperCase(), quote: pair[2].toUpperCase() }) ||
+      undefined,
+    guaranteedLanguage:
+      /\b(guaranteed?|risk[- ]free|no loss|100% safe|(?:rbi|sebi) approved)\b/i.test(
+        content,
+      ),
+    urgencyLanguage:
+      /\b(limited slots|dm (?:now|fast)|act (?:now|fast)|last \d+ hours?|today only)\b/i.test(
+        content,
+      ),
+    regulatorsClaimed: [
+      ...new Set(
+        content.match(/\b(RBI|SEBI|FCA|SEC)\b/gi)?.map((x) => x.toUpperCase()),
+      ),
+    ],
+  });
 }
