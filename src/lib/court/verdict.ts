@@ -28,7 +28,11 @@ export function assess(c: Claims, exhibits: Exhibit[], q = quantify(c)) {
   }
   if (unrealistic)
     add("Promised return exceeds the annual threshold", 30, signal("annual"));
-  if (c.guaranteedLanguage) add("Guarantee or no-loss language", 20, intake);
+  const financial =
+    c.promisedReturnPct !== undefined ||
+    ["fx", "crypto", "equity", "deposit"].includes(c.assetType);
+  if (financial && c.guaranteedLanguage)
+    add("Guarantee or no-loss language", 20, intake);
   if (c.urgencyLanguage) add("High-pressure language", 15, intake);
   if (
     signal("noLei") &&
@@ -48,13 +52,19 @@ export function assess(c: Claims, exhibits: Exhibit[], q = quantify(c)) {
   if (signal("warning"))
     add("Search warning names the subject", 20, signal("warning"));
   const established = !!(signal("active") && signal("established"));
-  if (established && !spoof && !threat && !c.requestedAction)
+  const check = c.spoofedDomainCheck;
+  const firstParty = check?.officialDomains.some(
+    (d) => check.urlHost === d || check.urlHost.endsWith("." + d),
+  );
+  const identityRelevant = established && (!c.claimedBrand || firstParty);
+  if (identityRelevant && !spoof && !threat && !c.requestedAction)
     add(
       "Active legal identity and matching public reference",
       -20,
       signal("active"),
     );
   if (
+    financial &&
     !unrealistic &&
     !c.kycRequestLanguage &&
     !c.accountThreatLanguage &&
@@ -78,7 +88,7 @@ export function assess(c: Claims, exhibits: Exhibit[], q = quantify(c)) {
       : riskScore >= 45
         ? "SUSPICIOUS"
         : riskScore >= 25 ||
-            !established ||
+            !identityRelevant ||
             !searched ||
             factors.some((f) => f.points > 0)
           ? "INCONCLUSIVE"

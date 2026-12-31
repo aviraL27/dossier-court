@@ -6,6 +6,7 @@ import {
   formatPct,
   getStanceTokens,
   getTraceStatusTokens,
+  successfulFallback,
   ROLE_META,
   VERDICT_STYLE,
 } from "./utils";
@@ -180,10 +181,7 @@ export function TrialReportView({
             const roleTrace = report.reliabilityTrace.filter(
               (t) => t.role === key,
             );
-            const fallbackUsed = roleTrace.some(
-              (t) => t.usedFallback && t.phase === "execute" &&
-                (t.status === "OK" || (typeof t.status === "number" && t.status >= 200 && t.status < 300)),
-            );
+            const fallbackUsed = roleTrace.some(successfulFallback);
             const hasDegraded = items.some((e) => e.stance === "DEGRADED");
             const hasPros = items.some((e) => e.stance === "PROSECUTION");
             const hasDef = items.some((e) => e.stance === "DEFENSE");

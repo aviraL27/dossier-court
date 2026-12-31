@@ -95,8 +95,11 @@ export function inspectMessage(text: string, source?: URL) {
   // Evaluate requests clause by clause so protective instructions do not become demands.
   const requests = prose
     .split(/[.!?;\n]+/)
-    .filter(
-      (s) => !/\b(never|avoid|do not|don't|won't|will not|beware)\b/i.test(s),
+    .map((s) =>
+      s.replace(
+        /\b(?:never|avoid|do not|don't|won't|will not)\s+(?:asking\s+(?:you\s+)?to\s+|ask\s+(?:you\s+)?to\s+)?(?:send|share|reply|tell|pay|transfer|install|download|grant|click|visit|open)\w*\b[^,]*/gi,
+        "",
+      ),
     )
     .join("\n");
   const action =

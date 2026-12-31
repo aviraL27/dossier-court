@@ -108,12 +108,21 @@ export function extract(text: string, source?: URL): Claims {
     arb: "arbitrum",
     matic: "polygon",
   };
+  const cryptoContext = /\b(?:defi|crypto|staking|blockchain)\b/i.test(content);
+  const ambiguousCoin = content.match(
+    /\b(maker|compound|curve|polygon|link)\b/i,
+  )?.[0];
   const coinMatch = content
     .match(
-      /\b(bitcoin|btc|ethereum|eth|aave|solana|sol|uniswap|uni|lido|ldo|maker|mkr|compound|comp|curve|crv|chainlink|arbitrum|arb|polygon|matic)\b/i,
+      /\b(bitcoin|btc|ethereum|eth|aave|solana|sol|uniswap|uni|lido|ldo|mkr|comp|crv|chainlink|arbitrum|arb|matic)\b/i,
     )?.[0]
     .toLowerCase();
-  const coin = coinMatch ? (coinAliases[coinMatch] ?? coinMatch) : undefined;
+  const coinName =
+    coinMatch ??
+    (ambiguousCoin && (cryptoContext || ambiguousCoin === "LINK")
+      ? ambiguousCoin.toLowerCase()
+      : undefined);
+  const coin = coinName ? (coinAliases[coinName] ?? coinName) : undefined;
   const symbol = content.match(
     /(?:\$|ticker[: ]+|NASDAQ:\s*)([A-Z]{1,6})\b/,
   )?.[1];
@@ -121,7 +130,7 @@ export function extract(text: string, source?: URL): Claims {
     signals.kycRequestLanguage &&
     (signals.accountThreatLanguage || signals.spoofedDomainCheck?.mismatch)
       ? "kyc_phishing"
-      : coin || /\b(crypto|defi|token)\b/i.test(content)
+      : coin || cryptoContext
         ? "crypto"
         : pair || /\b(fx|forex)\b/i.test(content)
           ? "fx"

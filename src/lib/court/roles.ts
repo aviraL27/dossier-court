@@ -441,7 +441,13 @@ export async function investigate(session: Session, c: Claims) {
       ? actions[c.requestedAction]
       : c.assetType !== "unknown"
         ? c.assetType
-        : "unsolicited message");
+        : phishing
+          ? "account verification"
+          : c.rawText
+              .replace(/https?:\/\/\S+|\S+@\S+|\b\S*\d\S*\b/gi, " ")
+              .replace(/\s+/g, " ")
+              .trim()
+              .slice(0, 100) || "unsolicited message");
   const topic = phishing
     ? "KYC fraud phishing scam warning"
     : c.requestedAction

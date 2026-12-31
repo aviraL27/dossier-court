@@ -6,6 +6,8 @@ import { intake, investigate, messageExhibits } from "../src/lib/court/roles";
 import { assess, card } from "../src/lib/court/verdict";
 import { exhibit, finding } from "../src/lib/court/evidence";
 
+import { successfulFallback } from "../src/components/dossier/utils";
+
 const sbi =
   "**SBI ALERT:** Your bank account has been temporarily restricted due to incomplete KYC verification. Update your details within 30 minutes to avoid permanent suspension.\n\nVerify now: https://sbi-kyc-verify.example.com\n\nFailure to act may result in account restrictions.";
 const notice =
@@ -150,4 +152,51 @@ test("payment and credential demands work across sectors; ordinary notices stay 
     assert.notEqual(c.assetType, "crypto");
     assert.equal(assess(c, messageExhibits(c)).riskScore, 0);
   }
+});
+
+test("ordinary vocabulary and a real brand do not authenticate private requests", () => {
+  for (const text of [
+    "The maker offers guaranteed delivery.",
+    "Follow the link to reset your access token.",
+  ]) {
+    const c = extract(text);
+    assert.equal(c.assetType, "unknown");
+    assert.equal(assess(c, messageExhibits(c)).riskScore, 0);
+  }
+  assert.equal(
+    extract("Pay a recruitment fee to avoid losing the job.").requestedAction,
+    "advanceFee",
+  );
+  const c = extract(
+    "SBI customer services: contact this number about your statement.",
+  );
+  const references = [
+    exhibit(
+      "registrar",
+      finding("Active LEI", "Identity", "DEFENSE", "active"),
+    ),
+    exhibit(
+      "investigator",
+      finding("Public reference", "Identity", "NEUTRAL", "established"),
+    ),
+    exhibit("investigator", finding("Search", "Public information"), "tavily"),
+  ];
+  assert.equal(assess(c, references).verdict, "INCONCLUSIVE");
+});
+
+test("fallback badge accepts successful execution only", () => {
+  for (const status of [401, 429, 502, "CIRCUIT_OPEN"])
+    assert.equal(
+      successfulFallback({ usedFallback: true, phase: "execute", status }),
+      false,
+    );
+  for (const status of [200, 204, "OK"])
+    assert.equal(
+      successfulFallback({ usedFallback: true, phase: "execute", status }),
+      true,
+    );
+  assert.equal(
+    successfulFallback({ usedFallback: true, phase: "search", status: 200 }),
+    false,
+  );
 });

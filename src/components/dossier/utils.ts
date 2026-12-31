@@ -146,3 +146,8 @@ export function formatPct(n: number | null | undefined): string {
   if (Math.abs(n) >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M%`;
   return `${n.toLocaleString("en-US", { maximumFractionDigits: 1 })}%`;
 }
+
+export function successfulFallback(event: Pick<TrialReport["reliabilityTrace"][number], "usedFallback" | "phase" | "status">) {
+  return event.usedFallback && event.phase === "execute" &&
+    (event.status === "OK" || (typeof event.status === "number" && event.status >= 200 && event.status < 300));
+}
