@@ -1,51 +1,42 @@
 import "./globals.css";
 import type { ReactNode } from "react";
-import { Cinzel, Oswald, IBM_Plex_Sans, IBM_Plex_Mono } from "next/font/google";
+import { Fraunces, Outfit, JetBrains_Mono } from "next/font/google";
 
-const cinzel = Cinzel({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-cinzel",
-  display: "swap",
-});
-
-const oswald = Oswald({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-oswald",
-  display: "swap",
-});
-
-const ibmPlexSans = IBM_Plex_Sans({
+const fraunces = Fraunces({
   subsets: ["latin"],
   weight: ["400", "500", "600"],
-  variable: "--font-sans",
+  variable: "--font-fraunces",
   display: "swap",
 });
 
-const ibmPlexMono = IBM_Plex_Mono({
+const outfit = Outfit({
   subsets: ["latin"],
   weight: ["400", "500", "600"],
-  variable: "--font-mono",
+  variable: "--font-outfit",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-jetbrains-mono",
   display: "swap",
 });
 
 export const metadata = {
-  title: "Dossier Court — Live Evidence & Anti-Scam Engine",
+  title: "Dossier Court — Claim Verification & Evidence Tribunal",
   description:
-    "Classical courtroom-style claim verification powered by Produck dynamic route discovery and multi-service fallbacks.",
+    "Verify forwarded investment pitches, URLs, and YouTube reels across live public registries, market data, and resilient fallbacks.",
 };
 
 export default function Layout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
-      className={`${cinzel.variable} ${oswald.variable} ${ibmPlexSans.variable} ${ibmPlexMono.variable}`}
+      className={`${fraunces.variable} ${outfit.variable} ${jetbrainsMono.variable}`}
     >
       <body className="antialiased selection:bg-[var(--accent)] selection:text-[var(--accent-ink)]">
-        {/* Global classical film-grain & engraving atmospheric filter */}
-        <div className="grain-overlay" aria-hidden="true" />
-        <div className="vignette-overlay" aria-hidden="true" />
+        <div className="paper-grain" aria-hidden="true" />
         {children}
       </body>
     </html>

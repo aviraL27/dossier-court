@@ -1,41 +1,39 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-display: var(--font-oswald), "Oswald", system-ui, sans-serif;
-  --font-serif: var(--font-cinzel), "Cinzel", Georgia, serif;
-  --font-sans: var(--font-sans), "IBM Plex Sans", system-ui, sans-serif;
-  --font-mono: var(--font-mono), "IBM Plex Mono", ui-monospace, monospace;
+  --font-display: var(--font-fraunces), "Fraunces", serif;
+  --font-sans: var(--font-outfit), "Outfit", system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, monospace;
 }
 
 :root {
-  /* Strict Golden & Obsidian Black Classical System (OKLCH) */
-  --bg: oklch(9% 0.008 75);
-  --bg-deep: oklch(6.5% 0.006 75);
-  --surface: oklch(13% 0.011 76);
-  --surface-elevated: oklch(16.5% 0.014 78);
-  --border: oklch(26% 0.025 80);
-  --border-strong: oklch(44% 0.055 82);
+  /* Light-Mode Alabaster Parchment & Antique Gold */
+  --bg: #f6f2e9;
+  --bg-deep: #efe9dc;
+  --surface: #fbf9f4;
+  --surface-elevated: #f2ece0;
+  --border: rgba(23, 20, 17, 0.13);
+  --border-strong: rgba(23, 20, 17, 0.28);
 
-  --text: oklch(93% 0.022 86);
-  --text-secondary: oklch(78% 0.024 84);
-  --muted: oklch(62% 0.022 80);
+  --text: #171411;
+  --text-secondary: #433c33;
+  --muted: #665e52;
 
-  /* Burnished Imperial Gold */
-  --accent: oklch(78% 0.135 84);
-  --accent-bright: oklch(86% 0.12 86);
-  --accent-deep: oklch(54% 0.095 78);
-  --accent-hover: oklch(84% 0.125 85);
-  --accent-ink: oklch(10% 0.012 72);
-  --accent-soft: color-mix(in oklch, var(--accent) 12%, transparent);
+  /* Single Antique Burnished Gold Accent (<60% saturation, AA on light) */
+  --accent: #9a7029;
+  --accent-bright: #b08538;
+  --accent-hover: #815c1e;
+  --accent-ink: #fbf9f4;
+  --accent-soft: rgba(154, 112, 41, 0.1);
 
-  /* Restrained editorial verdict seals */
-  --verdict-risk: oklch(66% 0.175 26);
-  --verdict-warn: oklch(80% 0.135 78);
-  --verdict-safe: oklch(72% 0.125 155);
-  --verdict-fallback: oklch(74% 0.075 215);
-  --verdict-degraded: oklch(72% 0.135 50);
+  /* Editorial Print Semantic Seals */
+  --verdict-risk: #a82e26;
+  --verdict-warn: #9a5b14;
+  --verdict-safe: #1f6b4e;
+  --verdict-fallback: #2f5a73;
+  --verdict-degraded: #a6541d;
 
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 html {
@@ -44,29 +42,17 @@ html {
 }
 
 body {
-  background: var(--bg);
+  background-color: var(--bg);
   color: var(--text);
-  font-family: var(--font-sans), "IBM Plex Sans", system-ui, sans-serif;
+  font-family: var(--font-outfit), "Outfit", system-ui, sans-serif;
   min-height: 100vh;
   overflow-x: clip;
   position: relative;
 }
 
-/* Display typography */
-h1,
-h2,
-.font-display-tight {
+.font-editorial {
+  font-family: var(--font-fraunces), "Fraunces", serif;
   text-wrap: balance;
-}
-
-.font-classical {
-  font-family: var(--font-cinzel), "Cinzel", Georgia, serif;
-}
-
-.font-poster {
-  font-family: var(--font-oswald), "Oswald", system-ui, sans-serif;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
 }
 
 p {
@@ -81,115 +67,47 @@ button {
   cursor: pointer;
 }
 
-/* Global atmospheric classical film grain overlay */
-.grain-overlay {
+/* Tactile fine archival paper grain (fixed, non-blocking) */
+.paper-grain {
   position: fixed;
   inset: 0;
   z-index: 60;
   pointer-events: none;
-  opacity: 0.055;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='1'/%3E%3C/svg%3E");
+  opacity: 0.038;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
   background-repeat: repeat;
-  mix-blend-mode: screen;
+  mix-blend-mode: multiply;
 }
 
-/* Global warm obsidian vignette around edges */
-.vignette-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  pointer-events: none;
-  background: radial-gradient(
-    ellipse at 50% 42%,
-    transparent 45%,
-    oklch(5% 0.006 72 / 0.62) 100%
-  );
+/* Warm museum print grading for classical artwork plates */
+.archival-plate {
+  filter: sepia(0.14) contrast(1.06) brightness(0.96);
 }
 
-/* Classical halftone / engraving micro-rule texture filter for imagery */
-.classical-filter {
-  filter: sepia(0.32) contrast(1.16) brightness(0.76) saturate(0.92);
-}
-
-.engraving-scanlines {
-  background-image: repeating-linear-gradient(
-    to bottom,
-    transparent 0px,
-    transparent 3px,
-    oklch(5% 0.006 72 / 0.24) 3px,
-    oklch(5% 0.006 72 / 0.24) 4px
-  );
-}
-
-/* Gold metallic gradient text */
-.gold-text {
-  background: linear-gradient(
-    180deg,
-    oklch(92% 0.075 88) 0%,
-    oklch(78% 0.135 84) 55%,
-    oklch(58% 0.105 76) 100%
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-/* Double hairline Greek frame ornament */
-.temple-frame {
-  position: relative;
-  border: 1px solid var(--border);
-  background: color-mix(in oklch, var(--surface) 88%, transparent);
-  backdrop-filter: blur(12px);
-}
-
-.temple-frame::before {
-  content: "";
-  position: absolute;
-  inset: 5px;
-  border: 1px solid color-mix(in oklch, var(--accent) 18%, transparent);
-  pointer-events: none;
-}
-
-/* Corner golden brackets */
-.corner-ticks {
-  position: relative;
-}
-
-.corner-ticks::after {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  pointer-events: none;
-  background:
-    linear-gradient(to right, var(--accent) 12px, transparent 12px) 0 0 / 100% 1px no-repeat,
-    linear-gradient(to bottom, var(--accent) 12px, transparent 12px) 0 0 / 1px 100% no-repeat,
-    linear-gradient(to left, var(--accent) 12px, transparent 12px) 100% 0 / 100% 1px no-repeat,
-    linear-gradient(to bottom, var(--accent) 12px, transparent 12px) 100% 0 / 1px 100% no-repeat,
-    linear-gradient(to right, var(--accent) 12px, transparent 12px) 0 100% / 100% 1px no-repeat,
-    linear-gradient(to top, var(--accent) 12px, transparent 12px) 0 100% / 1px 100% no-repeat,
-    linear-gradient(to left, var(--accent) 12px, transparent 12px) 100% 100% / 100% 1px no-repeat,
-    linear-gradient(to top, var(--accent) 12px, transparent 12px) 100% 100% / 1px 100% no-repeat;
-  opacity: 0.72;
-}
-
-/* Greek meander-inspired golden hairline divider */
+/* Subtle horizontal gold rule */
 .gold-rule {
   height: 1px;
   background: linear-gradient(
     90deg,
     transparent 0%,
-    color-mix(in oklch, var(--accent) 55%, transparent) 22%,
-    var(--accent) 50%,
-    color-mix(in oklch, var(--accent) 55%, transparent) 78%,
+    rgba(154, 112, 41, 0.45) 25%,
+    rgba(154, 112, 41, 0.75) 50%,
+    rgba(154, 112, 41, 0.45) 75%,
     transparent 100%
   );
 }
 
-/* Smooth hairline reveal */
+/* Calm surface card shadow tinted to warm ink */
+.paper-shadow {
+  box-shadow:
+    0 1px 2px rgba(23, 20, 17, 0.04),
+    0 14px 36px -18px rgba(23, 20, 17, 0.14);
+}
+
 @keyframes fadeSlideUp {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(12px);
   }
   to {
     opacity: 1;
@@ -198,10 +116,9 @@ button {
 }
 
 .reveal-up {
-  animation: fadeSlideUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: fadeSlideUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Scrollbar styling */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -212,12 +129,12 @@ button {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: color-mix(in oklch, var(--accent) 32%, var(--surface-elevated));
+  background: rgba(154, 112, 41, 0.35);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: color-mix(in oklch, var(--accent) 55%, var(--surface-elevated));
+  background: rgba(154, 112, 41, 0.55);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -227,7 +144,7 @@ button {
   html {
     scroll-behavior: auto !important;
   }
-  .grain-overlay {
-    opacity: 0.03;
+  .paper-grain {
+    opacity: 0.02;
   }
 }
