@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { actionSchema, domainCheck, inspectMessage } from "./message-signals";
+
 export const faultSchema = z.object({
   failProviders: z
     .array(
@@ -40,12 +42,18 @@ export const claimsSchema = z.object({
     "equity",
     "deposit",
     "job_fee",
+    "kyc_phishing",
     "unknown",
   ]),
   promisedReturnPct: z.number().optional(),
   returnPeriod: z.enum(["daily", "weekly", "monthly", "yearly"]).optional(),
   guaranteedLanguage: z.boolean(),
   urgencyLanguage: z.boolean(),
+  claimedBrand: z.string().optional(),
+  accountThreatLanguage: z.boolean().default(false),
+  kycRequestLanguage: z.boolean().default(false),
+  spoofedDomainCheck: domainCheck.optional(),
+  requestedAction: actionSchema.optional(),
   regulatorsClaimed: z.array(z.string()),
   currencyPair: z.object({ base: z.string(), quote: z.string() }).optional(),
 });
@@ -66,9 +74,8 @@ export function extract(text: string, source?: URL): Claims {
   const url = source ?? webUrl(text);
   const youtube = url && /(^|\.)(youtube\.com|youtu\.be)$/i.test(url.hostname);
   const content = text === url?.href || (!source && url) ? "" : text;
-  const domain =
-    content.match(/\b(?:[a-z\d-]+\.)+(?:com|org|net|in|io|co)\b/i)?.[0] ??
-    (!youtube ? url?.hostname : undefined);
+  const signals = inspectMessage(content, youtube ? undefined : url);
+  const domain = signals.spoofedDomainCheck?.mismatch ? undefined : signals.spoofedDomainCheck?.urlHost;
   const name =
     content
       .match(/(?:company|entity|firm)\s*:\s*([^\n;|]{2,80})/i)?.[1]
@@ -101,14 +108,14 @@ export function extract(text: string, source?: URL): Claims {
   };
   const coinMatch = content
     .match(
-      /\b(bitcoin|btc|ethereum|eth|aave|solana|sol|uniswap|uni|lido|ldo|maker|mkr|compound|comp|curve|crv|chainlink|link|arbitrum|arb|polygon|matic)\b/i,
+      /\b(bitcoin|btc|ethereum|eth|aave|solana|sol|uniswap|uni|lido|ldo|maker|mkr|compound|comp|curve|crv|chainlink|arbitrum|arb|polygon|matic)\b/i,
     )?.[0]
     .toLowerCase();
   const coin = coinMatch ? (coinAliases[coinMatch] ?? coinMatch) : undefined;
   const symbol = content.match(
     /(?:\$|ticker[: ]+|NASDAQ:\s*)([A-Z]{1,6})\b/,
   )?.[1];
-  const assetType =
+  const assetType = signals.kycRequestLanguage && (signals.accountThreatLanguage || signals.spoofedDomainCheck?.mismatch) ? "kyc_phishing" :
     coin || /\b(crypto|defi|token)\b/i.test(content)
       ? "crypto"
       : pair || /\b(fx|forex)\b/i.test(content)
@@ -125,7 +132,8 @@ export function extract(text: string, source?: URL): Claims {
     inputKind: url ? (youtube ? "youtube" : "url") : "text",
     sourceUrl: url?.href,
     domain,
-    entityName: name,
+    ...signals,
+    entityName: name ?? signals.claimedBrand,
     assetType,
     tickerOrCoin: coin ?? symbol,
     promisedReturnPct: hasReturn ? percent : undefined,
@@ -143,10 +151,6 @@ export function extract(text: string, source?: URL): Claims {
       undefined,
     guaranteedLanguage:
       /\b(guaranteed?|risk[- ]free|no loss|100% safe|(?:rbi|sebi) approved)\b/i.test(
-        content,
-      ),
-    urgencyLanguage:
-      /\b(limited slots|dm (?:now|fast)|act (?:now|fast)|last \d+ hours?|today only)\b/i.test(
         content,
       ),
     regulatorsClaimed: [
