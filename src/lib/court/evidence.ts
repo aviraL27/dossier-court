@@ -86,15 +86,49 @@ export async function chain(session: Session, role: Role, sources: Source[]) {
       const route = session.discovery.findLast(
         (d) => d.role === role && d.provider === s.provider,
       )?.discoveredRouteId;
+      const status = error instanceof Failure ? error.status : "UNUSABLE_DATA";
+      if (s.provider === "wikipedia" && status === 404) {
+        errors.push(
+          exhibit(
+            role,
+            finding(
+              "No Wikipedia entry",
+              "No matching Wikipedia summary found for this name (expected for obscure or newly created entities).",
+              "UNVERIFIED",
+              "notFound",
+            ),
+            s.provider,
+            route ?? "undiscovered",
+          ),
+        );
+        continue;
+      }
+      if (
+        (s.provider === "companyenrich" || s.provider === "apollo") &&
+        status === 401
+      ) {
+        errors.push(
+          exhibit(
+            role,
+            finding(
+              "Enrichment key not connected",
+              s.provider +
+                " returned HTTP 401 (no provider credentials attached in Produck Connections); relying on GLEIF identity check.",
+              "UNVERIFIED",
+              "authNotConfigured",
+            ),
+            s.provider,
+            route ?? "undiscovered",
+          ),
+        );
+        continue;
+      }
       errors.push(
         exhibit(
           role,
           finding(
             "Source unavailable",
-            s.provider +
-              " check ended with " +
-              (error instanceof Failure ? error.status : "UNUSABLE_DATA") +
-              ".",
+            s.provider + " check ended with " + status + ".",
             "DEGRADED",
           ),
           s.provider,

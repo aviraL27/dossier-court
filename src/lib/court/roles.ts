@@ -246,39 +246,41 @@ export async function market(session: Session, c: Claims) {
       );
     jobs.push(chain(session, "quant", sources));
   } else if (c.assetType !== "crypto") {
-    const pair = c.currencyPair ?? { base: "USD", quote: "INR" };
-    jobs.push(
-      chain(session, "quant", [
-        source(
-          "frankfurter",
-          "get a single exchange rate pair",
-          "/rate/{base}/{quote}",
-          { path_params: pair },
-          (v) => {
-            const q = z
-              .object({
-                rate: z.number().positive(),
-                date: z.string(),
-                base: z.string(),
-                quote: z.string(),
-              })
-              .parse(v);
-            return [
-              finding(
-                "Exchange rate on " + q.date,
-                "1 " +
-                  q.base +
-                  " = " +
-                  q.rate +
-                  " " +
-                  q.quote +
-                  ". Single observation.",
-              ),
-            ];
-          },
-        ),
-      ]),
-    );
+    if (c.assetType === "fx" || c.currencyPair) {
+      const pair = c.currencyPair ?? { base: "USD", quote: "INR" };
+      jobs.push(
+        chain(session, "quant", [
+          source(
+            "frankfurter",
+            "get a single exchange rate pair",
+            "/rate/{base}/{quote}",
+            { path_params: pair },
+            (v) => {
+              const q = z
+                .object({
+                  rate: z.number().positive(),
+                  date: z.string(),
+                  base: z.string(),
+                  quote: z.string(),
+                })
+                .parse(v);
+              return [
+                finding(
+                  "Exchange rate on " + q.date,
+                  "1 " +
+                    q.base +
+                    " = " +
+                    q.rate +
+                    " " +
+                    q.quote +
+                    ". Single observation.",
+                ),
+              ];
+            },
+          ),
+        ]),
+      );
+    }
     if (c.assetType === "equity" && c.tickerOrCoin) {
       const symbol = c.tickerOrCoin;
       jobs.push(

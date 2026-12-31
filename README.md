@@ -10,7 +10,7 @@ Hackathon workspace for Produck's Quackathon (Dec 30, 2026 – Jan 1, 2027).
    PRODUCK_BASE_URL=https://agentic.tryproduck.com/api/v1
    PRODUCK_MCP_URL=https://agentic.tryproduck.com/mcp
    ```
-2. From this directory on D:, run `npm ci --cache .cache/npm` with Node 22. Then run `npm run dev` and open the local address printed by Next.js.
+2. From this directory on D:, run `npm ci --cache .cache/npm` with Node 22. Then run `npm run dev` and open `http://localhost:3000`.
 
 ## Dossier Court
 

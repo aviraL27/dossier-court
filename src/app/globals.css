@@ -1,9 +1,26 @@
 @import "tailwindcss";
-body {
-  background: #101720;
-  color: #eee9df;
-  font-family: system-ui, sans-serif;
+
+:root {
+  --bg: #0b1018;
+  --surface: #121a26;
+  --surface-elevated: #172131;
+  --border: #243247;
+  --text: #f0ebe1;
+  --muted: #9aa7b8;
+  --accent: #d4a054;
 }
+
+body {
+  background: radial-gradient(circle at top, #152033 0%, var(--bg) 48%);
+  color: var(--text);
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+  min-height: 100vh;
+}
+
 button {
   cursor: pointer;
 }
