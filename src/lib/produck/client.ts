@@ -68,9 +68,10 @@ export class Session {
       const result=envelope.safeParse(await request('/call',signal,{route_id:routeId,...c.args}));
       if(!result.success) throw new Failure('INVALID_RESPONSE');
       if(result.data.status<200 || result.data.status>=300) throw new Failure(result.data.status);
-      const parsed=parse(result.data.body);
-      return parsed;
+      parse(result.data.body);
+      return result.data.body;
     },routeId);
-    return {provider:c.provider,routeId,body};
+    return {provider:c.provider,routeId,body:parse(body)};
   }
 }
+
