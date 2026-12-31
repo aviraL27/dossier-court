@@ -69,9 +69,10 @@ export class Session {
       if(!result.success) throw new Failure('INVALID_RESPONSE');
       if(result.data.status<200 || result.data.status>=300) throw new Failure(result.data.status);
       parse(result.data.body);
-      return result.data.body;
+      return {value:result.data.body,fetchedAt:new Date().toISOString()};
     },routeId);
-    return {provider:c.provider,routeId,body:parse(body)};
+    return {provider:c.provider,routeId,body:parse(body.value),fetchedAt:body.fetchedAt};
   }
 }
+
 

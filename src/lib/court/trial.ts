@@ -1,3 +1,4 @@
+import { enhance } from './enhance';
 import { Session,type Role } from '../produck/client';
 import type { Fault } from './intake';
 import { exhibit,finding,type Exhibit } from './evidence';
@@ -7,7 +8,8 @@ import { assess,card } from './verdict';
 
 export async function trial(input:string,fault?:Fault) {
   const start=Date.now(),session=new Session(fault);
-  const {claims,exhibits}=await intake(session,input);
+  const {claims:extracted,exhibits}=await intake(session,input);
+  const claims=await enhance(extracted);
   const roles:Role[]=['registrar','quant','investigator'];
   const results=await Promise.allSettled([registrar(session,claims),market(session,claims),investigate(session,claims)]);
   results.forEach((r,i)=>exhibits.push(...(r.status==='fulfilled'?r.value:[exhibit(roles[i],finding('Role unavailable','Evidence collection failed.','DEGRADED'))])));
@@ -26,3 +28,4 @@ export async function trial(input:string,fault?:Fault) {
       degradedRoles:[...new Set(numbered.filter(e=>e.stance==='DEGRADED').map(e=>e.role))],durationMs:Date.now()-start}};
 }
 export type TrialReport=Awaited<ReturnType<typeof trial>>;
+

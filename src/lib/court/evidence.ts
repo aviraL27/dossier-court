@@ -26,7 +26,7 @@ export async function chain(session:Session,role:Role,sources:Source[]) {
       const result=await session.call(role,s,body=>{
         try {return s.read(body)} catch {throw new Failure('UNUSABLE_DATA')}
       },sources[i-1]?.provider);
-      return [...errors,...result.body.map(item=>exhibit(role,item,result.provider,result.routeId))];
+      return [...errors,...result.body.map(item=>({...exhibit(role,item,result.provider,result.routeId),fetchedAt:result.fetchedAt}))];
     } catch(error) {
       const route=session.discovery.findLast(d=>d.role===role && d.provider===s.provider)?.discoveredRouteId;
       errors.push(exhibit(role,finding('Source unavailable',s.provider+' check ended with '+(error instanceof Failure ? error.status : 'UNUSABLE_DATA')+'.','DEGRADED'),s.provider,route??'undiscovered'));
@@ -34,3 +34,4 @@ export async function chain(session:Session,role:Role,sources:Source[]) {
   }
   return errors;
 }
+
