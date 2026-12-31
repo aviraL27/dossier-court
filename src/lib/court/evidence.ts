@@ -87,13 +87,20 @@ export async function chain(session: Session, role: Role, sources: Source[]) {
         (d) => d.role === role && d.provider === s.provider,
       )?.discoveredRouteId;
       const status = error instanceof Failure ? error.status : "UNUSABLE_DATA";
-      if (s.provider === "wikipedia" && status === 404) {
+      if (
+        (s.provider === "wikipedia" || s.provider === "defillama") &&
+        status === 404
+      ) {
         errors.push(
           exhibit(
             role,
             finding(
-              "No Wikipedia entry",
-              "No matching Wikipedia summary found for this name (expected for obscure or newly created entities).",
+              s.provider === "wikipedia"
+                ? "No Wikipedia entry"
+                : "No DeFiLlama TVL record",
+              s.provider === "wikipedia"
+                ? "No matching Wikipedia summary found for this name (expected for obscure or newly created entities)."
+                : "No matching protocol TVL found on DeFiLlama for this token slug.",
               "UNVERIFIED",
               "notFound",
             ),

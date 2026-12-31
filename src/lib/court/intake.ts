@@ -85,9 +85,26 @@ export function extract(text: string, source?: URL): Claims {
   const percent = Number(ret?.[1]);
   const hasReturn = Number.isFinite(percent * 365);
   const period = hasReturn ? ret?.[2].toLowerCase() : undefined;
-  const coin = content
-    .match(/\b(bitcoin|btc|ethereum|eth|aave|solana)\b/i)?.[0]
+  const coinAliases: Record<string, string> = {
+    btc: "bitcoin",
+    eth: "ethereum",
+    sol: "solana",
+    uni: "uniswap",
+    ldo: "lido-dao",
+    lido: "lido-dao",
+    mkr: "maker",
+    comp: "compound-governance-token",
+    crv: "curve-dao-token",
+    link: "chainlink",
+    arb: "arbitrum",
+    matic: "polygon",
+  };
+  const coinMatch = content
+    .match(
+      /\b(bitcoin|btc|ethereum|eth|aave|solana|sol|uniswap|uni|lido|ldo|maker|mkr|compound|comp|curve|crv|chainlink|link|arbitrum|arb|polygon|matic)\b/i,
+    )?.[0]
     .toLowerCase();
+  const coin = coinMatch ? (coinAliases[coinMatch] ?? coinMatch) : undefined;
   const symbol = content.match(
     /(?:\$|ticker[: ]+|NASDAQ:\s*)([A-Z]{1,6})\b/,
   )?.[1];
@@ -110,12 +127,7 @@ export function extract(text: string, source?: URL): Claims {
     domain,
     entityName: name,
     assetType,
-    tickerOrCoin:
-      coin === "btc"
-        ? "bitcoin"
-        : coin === "eth"
-          ? "ethereum"
-          : (coin ?? symbol),
+    tickerOrCoin: coin ?? symbol,
     promisedReturnPct: hasReturn ? percent : undefined,
     returnPeriod: period
       ? /^d/.test(period)

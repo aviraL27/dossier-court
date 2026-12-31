@@ -229,7 +229,7 @@ export async function market(session: Session, c: Claims) {
         },
       ),
     ];
-    if (coin === "aave")
+    if (!["bitcoin", "ethereum", "solana"].includes(coin))
       sources.push(
         source(
           "defillama",
