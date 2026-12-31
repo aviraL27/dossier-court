@@ -181,7 +181,8 @@ export function TrialReportView({
               (t) => t.role === key,
             );
             const fallbackUsed = roleTrace.some(
-              (t) => t.usedFallback && t.phase === "execute",
+              (t) => t.usedFallback && t.phase === "execute" &&
+                (t.status === "OK" || (typeof t.status === "number" && t.status >= 200 && t.status < 300)),
             );
             const hasDegraded = items.some((e) => e.stance === "DEGRADED");
             const hasPros = items.some((e) => e.stance === "PROSECUTION");

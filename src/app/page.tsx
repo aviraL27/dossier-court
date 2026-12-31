@@ -120,13 +120,11 @@ export default function Home() {
               </div>
 
               <h1 className="mt-5 text-[clamp(2.5rem,5.4vw,4.6rem)] font-bold leading-[1.03] tracking-[-0.03em] text-[var(--text)]">
-                Put every pitch on trial before it costs you.
+                Put a suspicious message on trial.
               </h1>
 
               <p className="mt-5 max-w-[54ch] text-base leading-relaxed text-[var(--text-secondary)] sm:text-lg">
-                Paste a forwarded investment pitch, webpage URL, or YouTube
-                reel. Four live courtroom blocks verify entity identity, return
-                math, and scam warnings with auditable failover.
+                Check a message, webpage, or YouTube link for impersonation, requests for money or credentials, and unrealistic returns. See the evidence behind each finding.
               </p>
 
               <div className="mt-8">
@@ -215,7 +213,7 @@ export default function Home() {
                   htmlFor="pitch"
                   className="text-sm font-semibold text-[var(--text)]"
                 >
-                  Forwarded pitch, webpage URL, or YouTube link
+                  Forwarded message, webpage URL, or YouTube link
                 </label>
                 <div className="flex flex-wrap gap-2">
                   {fixtures.map((f) => (
@@ -240,7 +238,7 @@ export default function Home() {
                 maxLength={16000}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Paste a suspicious WhatsApp forward, guaranteed-return pitch, company URL, or YouTube link…"
+                placeholder="Paste a delivery alert, job offer, account notice, investment pitch, or link…"
                 className="pixel-well w-full p-4 text-sm leading-relaxed text-[var(--text)] placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:outline-none"
                 rows={4}
               />
