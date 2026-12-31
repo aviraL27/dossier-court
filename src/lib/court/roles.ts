@@ -10,6 +10,62 @@ import {
   type Finding,
 } from "./evidence";
 
+import { brandAliases, mentions } from "./message-signals";
+
+export function messageExhibits(c: Claims) {
+  const items: Exhibit[] = [];
+  const check = c.spoofedDomainCheck;
+  if (check?.mismatch)
+    items.push(
+      exhibit(
+        "bailiff",
+        finding(
+          "Link outside known brand domains",
+          c.claimedBrand +
+            " is named in the message. The destination " +
+            check.urlHost.replaceAll(".", "[.]") +
+            " falls outside its listed domains (" +
+            check.officialDomains.join(", ") +
+            ").",
+          "PROSECUTION",
+          "domainSpoof",
+        ),
+      ),
+    );
+  if (c.kycRequestLanguage && c.accountThreatLanguage)
+    items.push(
+      exhibit(
+        "bailiff",
+        finding(
+          "Account threat tied to verification",
+          "The message combines identity or credential verification with a threatened account restriction.",
+          "PROSECUTION",
+          "kycThreat",
+        ),
+      ),
+    );
+  const actions = {
+    credentialDisclosure:
+      "Requests disclosure of a private sign-in code or password",
+    advanceFee: "Requests an advance payment for a job, delivery or award",
+    giftCardPayment: "Requests payment using gift cards",
+    remoteAccess: "Requests installation or authorization of remote access",
+  };
+  if (c.requestedAction)
+    items.push(
+      exhibit(
+        "bailiff",
+        finding(
+          actions[c.requestedAction],
+          "The submitted message contains this request. Confirm the sender using an independent channel.",
+          "PROSECUTION",
+          c.requestedAction,
+        ),
+      ),
+    );
+  return items;
+}
+
 export async function intake(session: Session, input: string) {
   const initial = extract(input);
   const url = webUrl(input);
@@ -18,6 +74,7 @@ export async function intake(session: Session, input: string) {
       claims: initial,
       exhibits: [
         exhibit("bailiff", finding("Submitted text", input.slice(0, 350))),
+        ...messageExhibits(initial),
       ],
     };
   const youtube = initial.inputKind === "youtube";
@@ -78,10 +135,8 @@ export async function intake(session: Session, input: string) {
         "POST",
       );
   const exhibits = await chain(session, "bailiff", [s]);
-  return {
-    claims: text ? extract(text.slice(0, 16000), url) : initial,
-    exhibits,
-  };
+  const claims = text ? extract(text.slice(0, 16000), url) : initial;
+  return { claims, exhibits: [...exhibits, ...messageExhibits(claims)] };
 }
 const normalize = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 export async function registrar(session: Session, c: Claims) {
@@ -352,8 +407,8 @@ export async function market(session: Session, c: Claims) {
         exhibit(
           "quant",
           finding(
-            "Market unidentified",
-            "No supported asset identifier in this pitch.",
+            "Market check not applicable",
+            "No supported market asset was identified in this submission.",
             "UNVERIFIED",
           ),
         ),
@@ -366,13 +421,35 @@ const regulators: Record<string, string[]> = {
   FCA: ["fca.org.uk"],
 };
 export async function investigate(session: Session, c: Claims) {
+  const actions = {
+    advanceFee: "advance fee",
+    credentialDisclosure: "credential disclosure",
+    remoteAccess: "remote access support",
+    giftCardPayment: "gift card payment",
+  };
+  const names = [
+    c.entityName,
+    c.claimedBrand,
+    ...brandAliases(c.claimedBrand),
+    c.domain,
+    c.tickerOrCoin,
+  ].filter((name): name is string => !!name);
+  const phishing = c.kycRequestLanguage || c.accountThreatLanguage;
   const subject =
-    c.entityName ?? c.domain ?? c.tickerOrCoin ?? c.rawText.slice(0, 100);
-  const query =
-    subject +
-    " " +
-    c.regulatorsClaimed.join(" ") +
-    " investor information regulatory warnings";
+    names[0] ??
+    (c.requestedAction
+      ? actions[c.requestedAction]
+      : c.assetType !== "unknown"
+        ? c.assetType
+        : "unsolicited message");
+  const topic = phishing
+    ? "KYC fraud phishing scam warning"
+    : c.requestedAction
+      ? actions[c.requestedAction] + " scam warning"
+      : ["crypto", "fx", "equity", "deposit"].includes(c.assetType)
+        ? "investor information regulatory warnings"
+        : "public information";
+  const query = [subject, ...c.regulatorsClaimed, topic].join(" ");
   const read = (v: unknown): Finding[] => {
     const rows = z
       .object({
@@ -390,12 +467,25 @@ export async function investigate(session: Session, c: Claims) {
       const url = webUrl(row.url);
       if (!url) continue;
       const excerpt = (row.content ?? "").slice(0, 400);
-      const related =
-        (c.entityName || c.domain) &&
-        normalize(row.title + " " + excerpt).includes(normalize(subject));
+      const description = row.title + " " + excerpt;
+      const related = names.some((n) => mentions(description, n));
+      const riskyMessage =
+        c.spoofedDomainCheck?.mismatch ||
+        c.requestedAction ||
+        c.accountThreatLanguage ||
+        c.urgencyLanguage ||
+        c.guaranteedLanguage ||
+        c.promisedReturnPct !== undefined;
       const warning =
         related &&
-        /\b(scam|fraud|warning|ponzi|phishing|complaints?)\b/i.test(row.title);
+        riskyMessage &&
+        (!phishing ||
+          /\b(kyc|credentials?|otp|phishing|smishing|identity|verification|password)\b/i.test(
+            description,
+          )) &&
+        /\b(scams?|frauds?|fraudulent|warnings?|warned|warns|ponzi|phishing|complaints?|fake|alerted|impersonation|smishing)\b/i.test(
+          description,
+        );
       const regulator = c.regulatorsClaimed.find((r) =>
         regulators[r]?.some(
           (host) => url.hostname === host || url.hostname.endsWith("." + host),

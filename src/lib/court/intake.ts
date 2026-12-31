@@ -75,7 +75,9 @@ export function extract(text: string, source?: URL): Claims {
   const youtube = url && /(^|\.)(youtube\.com|youtu\.be)$/i.test(url.hostname);
   const content = text === url?.href || (!source && url) ? "" : text;
   const signals = inspectMessage(content, youtube ? undefined : url);
-  const domain = signals.spoofedDomainCheck?.mismatch ? undefined : signals.spoofedDomainCheck?.urlHost;
+  const domain = signals.spoofedDomainCheck?.mismatch
+    ? undefined
+    : signals.spoofedDomainCheck?.urlHost;
   const name =
     content
       .match(/(?:company|entity|firm)\s*:\s*([^\n;|]{2,80})/i)?.[1]
@@ -115,25 +117,30 @@ export function extract(text: string, source?: URL): Claims {
   const symbol = content.match(
     /(?:\$|ticker[: ]+|NASDAQ:\s*)([A-Z]{1,6})\b/,
   )?.[1];
-  const assetType = signals.kycRequestLanguage && (signals.accountThreatLanguage || signals.spoofedDomainCheck?.mismatch) ? "kyc_phishing" :
-    coin || /\b(crypto|defi|token)\b/i.test(content)
-      ? "crypto"
-      : pair || /\b(fx|forex)\b/i.test(content)
-        ? "fx"
-        : symbol || /\b(stock|shares|equity)\b/i.test(content)
-          ? "equity"
-          : /deposit/i.test(content)
-            ? "deposit"
-            : /job|recruit/i.test(content)
-              ? "job_fee"
-              : "unknown";
+  const assetType =
+    signals.kycRequestLanguage &&
+    (signals.accountThreatLanguage || signals.spoofedDomainCheck?.mismatch)
+      ? "kyc_phishing"
+      : coin || /\b(crypto|defi|token)\b/i.test(content)
+        ? "crypto"
+        : pair || /\b(fx|forex)\b/i.test(content)
+          ? "fx"
+          : symbol || /\b(stock|shares|equity)\b/i.test(content)
+            ? "equity"
+            : /deposit/i.test(content)
+              ? "deposit"
+              : /job|recruit/i.test(content)
+                ? "job_fee"
+                : "unknown";
   return claimsSchema.parse({
     rawText: text,
     inputKind: url ? (youtube ? "youtube" : "url") : "text",
     sourceUrl: url?.href,
     domain,
     ...signals,
-    entityName: name ?? signals.claimedBrand,
+    entityName: content.match(/(?:company|entity|firm)\s*:/i)
+      ? name
+      : (signals.claimedBrand ?? name),
     assetType,
     tickerOrCoin: coin ?? symbol,
     promisedReturnPct: hasReturn ? percent : undefined,

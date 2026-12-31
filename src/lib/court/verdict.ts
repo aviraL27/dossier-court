@@ -9,6 +9,23 @@ export function assess(c: Claims, exhibits: Exhibit[], q = quantify(c)) {
   const intake = exhibits.find((e) => e.role === "bailiff");
   const unrealistic =
     (q.multipleVsBaseline ?? 0) > 5 || (q.promisedAnnualSimplePct ?? 0) > 50;
+  const spoof = signal("domainSpoof"),
+    threat = signal("kycThreat");
+  if (spoof)
+    add(
+      "Message directs the recipient outside known domains for the claimed brand",
+      35,
+      spoof,
+    );
+  if (threat)
+    add("Verification request paired with an account threat", 25, threat);
+  if (
+    c.requestedAction &&
+    !(threat && c.requestedAction === "credentialDisclosure")
+  ) {
+    const item = signal(c.requestedAction);
+    if (item) add(item.headline, 45, item);
+  }
   if (unrealistic)
     add("Promised return exceeds the annual threshold", 30, signal("annual"));
   if (c.guaranteedLanguage) add("Guarantee or no-loss language", 20, intake);
@@ -31,7 +48,7 @@ export function assess(c: Claims, exhibits: Exhibit[], q = quantify(c)) {
   if (signal("warning"))
     add("Search warning names the subject", 20, signal("warning"));
   const established = !!(signal("active") && signal("established"));
-  if (established)
+  if (established && !spoof && !threat && !c.requestedAction)
     add(
       "Active legal identity and matching public reference",
       -20,
@@ -39,6 +56,10 @@ export function assess(c: Claims, exhibits: Exhibit[], q = quantify(c)) {
     );
   if (
     !unrealistic &&
+    !c.kycRequestLanguage &&
+    !c.accountThreatLanguage &&
+    !spoof &&
+    !c.requestedAction &&
     (q.promisedAnnualSimplePct ?? 0) <= 20 &&
     !c.urgencyLanguage &&
     !c.guaranteedLanguage
@@ -97,10 +118,18 @@ export function card(
       exhibits.filter((e) => e.stance === "DEGRADED").map((e) => e.provider),
     ),
   ];
+  const sharedClaim =
+    c.spoofedDomainCheck?.mismatch ||
+    c.requestedAction ||
+    c.accountThreatLanguage
+      ? "The message asks you to act" +
+        (c.claimedBrand ? " in the name of " + c.claimedBrand : "") +
+        "."
+      : c.rawText.replace(/\s+/g, " ").slice(0, 180);
   return [
     "Family reality check",
     decision.verdict + " · " + decision.riskScore + "/100",
-    "Claim: " + c.rawText.replace(/\s+/g, " ").slice(0, 180),
+    "Claim: " + sharedClaim,
     ...evidence
       .slice(0, 3)
       .map(
@@ -113,7 +142,13 @@ export function card(
           e.id +
           ")",
       ),
-    "Verify the offer directly with the institution before sending money.",
+    c.accountThreatLanguage ||
+    c.kycRequestLanguage ||
+    c.spoofedDomainCheck?.mismatch
+      ? "Do NOT click the link or share OTP/KYC. Open the official app or website directly."
+      : c.requestedAction === "remoteAccess"
+        ? "Contact support independently before granting anyone access to your device."
+        : "Verify the request directly with the organization before sending money or personal information.",
     unavailable.length ? "Unavailable checks: " + unavailable.join(", ") : "",
   ]
     .filter(Boolean)
