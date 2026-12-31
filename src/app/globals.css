@@ -28,10 +28,24 @@
 
   /* Editorial Print Semantic Seals */
   --verdict-risk: #a82e26;
+  --verdict-risk-soft: rgba(168, 46, 38, 0.08);
+  --verdict-risk-border: rgba(168, 46, 38, 0.28);
+
   --verdict-warn: #9a5b14;
+  --verdict-warn-soft: rgba(154, 91, 20, 0.09);
+  --verdict-warn-border: rgba(154, 91, 20, 0.3);
+
   --verdict-safe: #1f6b4e;
+  --verdict-safe-soft: rgba(31, 107, 78, 0.08);
+  --verdict-safe-border: rgba(31, 107, 78, 0.28);
+
   --verdict-fallback: #2f5a73;
+  --verdict-fallback-soft: rgba(47, 90, 115, 0.08);
+  --verdict-fallback-border: rgba(47, 90, 115, 0.28);
+
   --verdict-degraded: #a6541d;
+  --verdict-degraded-soft: rgba(166, 84, 29, 0.09);
+  --verdict-degraded-border: rgba(166, 84, 29, 0.3);
 
   color-scheme: light;
 }
