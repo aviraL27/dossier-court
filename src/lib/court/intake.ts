@@ -43,6 +43,7 @@ export const claimsSchema = z.object({
     "deposit",
     "job_fee",
     "kyc_phishing",
+    "authority_extortion",
     "unknown",
   ]),
   promisedReturnPct: z.number().optional(),
@@ -52,6 +53,27 @@ export const claimsSchema = z.object({
   claimedBrand: z.string().optional(),
   accountThreatLanguage: z.boolean().default(false),
   kycRequestLanguage: z.boolean().default(false),
+  authorityImpersonationLanguage: z.boolean().default(false),
+  freezeOrLegalThreatLanguage: z.boolean().default(false),
+  caseReferenceId: z.string().optional(),
+  scamSummary: z.string().max(400).optional(),
+  scamArchetype: z
+    .enum([
+      "digital_arrest_extortion",
+      "authority_impersonation",
+      "account_freeze_threat",
+      "kyc_phishing",
+      "credential_theft",
+      "advance_fee",
+      "remote_access",
+      "gift_card_payment",
+      "investment_guarantee",
+      "benign_notice",
+      "unknown",
+    ])
+    .optional(),
+  prevalenceQuery: z.string().max(180).optional(),
+  aiProvider: z.enum(["groq", "openrouter", "openai"]).optional(),
   spoofedDomainCheck: domainCheck.optional(),
   requestedAction: actionSchema.optional(),
   regulatorsClaimed: z.array(z.string()),
@@ -140,7 +162,10 @@ export function extract(text: string, source?: URL): Claims {
               ? "deposit"
               : /job|recruit/i.test(content)
                 ? "job_fee"
-                : "unknown";
+                : signals.authorityImpersonationLanguage &&
+                    signals.freezeOrLegalThreatLanguage
+                  ? "authority_extortion"
+                  : "unknown";
   return claimsSchema.parse({
     rawText: text,
     inputKind: url ? (youtube ? "youtube" : "url") : "text",

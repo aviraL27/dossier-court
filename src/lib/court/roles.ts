@@ -10,6 +10,7 @@ import {
   type Finding,
 } from "./evidence";
 
+import { matchesPattern } from "./patterns";
 import { brandAliases, mentions } from "./message-signals";
 
 export function messageExhibits(c: Claims) {
@@ -44,6 +45,27 @@ export function messageExhibits(c: Claims) {
         ),
       ),
     );
+  if (c.freezeOrLegalThreatLanguage) {
+    const official = c.authorityImpersonationLanguage;
+    items.push(
+      exhibit(
+        "bailiff",
+        finding(
+          official
+            ? "Coercive official or legal threat"
+            : "Service suspension or legal threat",
+          (official
+            ? "The sender invokes an authority and threatens action against the recipient."
+            : "The message threatens service restrictions or legal action.") +
+            (c.caseReferenceId
+              ? " It cites reference " + c.caseReferenceId + "."
+              : ""),
+          "PROSECUTION",
+          official ? "coerciveAuthorityThreat" : "freezeOrLegalThreat",
+        ),
+      ),
+    );
+  }
   const actions = {
     credentialDisclosure:
       "Requests disclosure of a private sign-in code or password",
@@ -456,7 +478,7 @@ export async function investigate(session: Session, c: Claims) {
         ? "investor information regulatory warnings"
         : "public information";
   const query = [subject, ...c.regulatorsClaimed, topic].join(" ");
-  const read = (v: unknown): Finding[] => {
+  const read = (v: unknown, pattern = false): Finding[] => {
     const rows = z
       .object({
         results: z.array(
@@ -464,6 +486,7 @@ export async function investigate(session: Session, c: Claims) {
             title: z.string(),
             url: z.string(),
             content: z.string().optional(),
+            text: z.string().optional(),
           }),
         ),
       })
@@ -472,8 +495,24 @@ export async function investigate(session: Session, c: Claims) {
     for (const row of rows.slice(0, 5)) {
       const url = webUrl(row.url);
       if (!url) continue;
-      const excerpt = (row.content ?? "").slice(0, 400);
+      const excerpt = (row.content ?? row.text ?? "").slice(0, 400);
       const description = row.title + " " + excerpt;
+      if (pattern) {
+        if (
+          matchesPattern(c, description) &&
+          !findings.some((item) => item.evidenceUrl === url.href)
+        )
+          findings.push(
+            finding(
+              row.title,
+              excerpt || row.title,
+              "PROSECUTION",
+              "patternWarning",
+              url.href,
+            ),
+          );
+        continue;
+      }
       const related = names.some((n) => mentions(description, n));
       const riskyMessage =
         c.spoofedDomainCheck?.mismatch ||
@@ -516,28 +555,45 @@ export async function investigate(session: Session, c: Claims) {
         ),
       );
     }
+    if (!findings.length && pattern)
+      return [
+        finding(
+          "No matching advisory",
+          "The search returned no advisory matching this tactic.",
+          "UNVERIFIED",
+        ),
+      ];
     if (!findings.length) throw Error();
     return findings;
   };
-  const search = chain(session, "investigator", [
-    source(
-      "tavily",
-      "search the web",
-      "/search",
-      { body: { query, max_results: 3 } },
-      read,
-      "POST",
-    ),
-    source(
-      "exa",
-      "web search",
-      "/search",
-      { body: { query, numResults: 3 } },
-      read,
-      "POST",
-    ),
-  ]);
-  if (!c.entityName) return search;
+  const webSearch = (query: string, pattern = false) =>
+    chain(session, "investigator", [
+      source(
+        "tavily",
+        "search the web",
+        "/search",
+        { body: { query, max_results: pattern ? 5 : 3 } },
+        (v) => read(v, pattern),
+        "POST",
+      ),
+      source(
+        "exa",
+        "web search",
+        "/search",
+        {
+          body: {
+            query,
+            numResults: pattern ? 5 : 3,
+            ...(pattern && { contents: { text: { maxCharacters: 500 } } }),
+          },
+        },
+        (v) => read(v, pattern),
+        "POST",
+      ),
+    ]);
+  const searches = names.length || !c.prevalenceQuery ? [webSearch(query)] : [];
+  if (c.prevalenceQuery) searches.push(webSearch(c.prevalenceQuery, true));
+  if (!c.entityName) return (await Promise.all(searches)).flat();
   const name = c.entityName;
   const wiki = chain(session, "investigator", [
     source(
@@ -569,5 +625,5 @@ export async function investigate(session: Session, c: Claims) {
       },
     ),
   ]);
-  return (await Promise.all([search, wiki])).flat();
+  return (await Promise.all([...searches, wiki])).flat();
 }

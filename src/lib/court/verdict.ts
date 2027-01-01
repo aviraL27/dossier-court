@@ -11,6 +11,22 @@ export function assess(c: Claims, exhibits: Exhibit[], q = quantify(c)) {
     (q.multipleVsBaseline ?? 0) > 5 || (q.promisedAnnualSimplePct ?? 0) > 50;
   const spoof = signal("domainSpoof"),
     threat = signal("kycThreat");
+  const coercion = signal("coerciveAuthorityThreat");
+  const freeze = signal("freezeOrLegalThreat");
+  if (coercion) {
+    add("Authority notice paired with a threat of sanctions", 55, coercion);
+    if (c.caseReferenceId)
+      add("The threat cites a case reference", 5, coercion);
+  } else if (freeze && !threat)
+    add("Threatened service restrictions or legal action", 25, freeze);
+  const advisory = signal("patternWarning");
+  if (
+    advisory &&
+    !exhibits.some(
+      (e) => e.signal === "warning" && e.evidenceUrl === advisory.evidenceUrl,
+    )
+  )
+    add("Published warning describes the same tactic", 15, advisory);
   if (spoof)
     add(
       "Message directs the recipient outside known domains for the claimed brand",
@@ -57,7 +73,14 @@ export function assess(c: Claims, exhibits: Exhibit[], q = quantify(c)) {
     (d) => check.urlHost === d || check.urlHost.endsWith("." + d),
   );
   const identityRelevant = established && (!c.claimedBrand || firstParty);
-  if (identityRelevant && !spoof && !threat && !c.requestedAction)
+  if (
+    identityRelevant &&
+    !coercion &&
+    !freeze &&
+    !spoof &&
+    !threat &&
+    !c.requestedAction
+  )
     add(
       "Active legal identity and matching public reference",
       -20,
@@ -65,6 +88,8 @@ export function assess(c: Claims, exhibits: Exhibit[], q = quantify(c)) {
     );
   if (
     financial &&
+    !coercion &&
+    !freeze &&
     !unrealistic &&
     !c.kycRequestLanguage &&
     !c.accountThreatLanguage &&
@@ -128,10 +153,11 @@ export function card(
       exhibits.filter((e) => e.stance === "DEGRADED").map((e) => e.provider),
     ),
   ];
-  const sharedClaim =
-    c.spoofedDomainCheck?.mismatch ||
-    c.requestedAction ||
-    c.accountThreatLanguage
+  const sharedClaim = c.freezeOrLegalThreatLanguage
+    ? "The sender threatens service restrictions or legal action."
+    : c.spoofedDomainCheck?.mismatch ||
+        c.requestedAction ||
+        c.accountThreatLanguage
       ? "The message asks you to act" +
         (c.claimedBrand ? " in the name of " + c.claimedBrand : "") +
         "."
@@ -152,13 +178,15 @@ export function card(
           e.id +
           ")",
       ),
-    c.accountThreatLanguage ||
-    c.kycRequestLanguage ||
-    c.spoofedDomainCheck?.mismatch
-      ? "Do NOT click the link or share OTP/KYC. Open the official app or website directly."
-      : c.requestedAction === "remoteAccess"
-        ? "Contact support independently before granting anyone access to your device."
-        : "Verify the request directly with the organization before sending money or personal information.",
+    c.freezeOrLegalThreatLanguage
+      ? "Do NOT call back, pay, or share details. Verify independently with the agency or your bank using its published number. In India, report suspected cybercrime at cybercrime.gov.in."
+      : c.accountThreatLanguage ||
+          c.kycRequestLanguage ||
+          c.spoofedDomainCheck?.mismatch
+        ? "Do NOT click the link or share OTP/KYC. Open the official app or website directly."
+        : c.requestedAction === "remoteAccess"
+          ? "Contact support independently before granting anyone access to your device."
+          : "Verify the request directly with the organization before sending money or personal information.",
     unavailable.length ? "Unavailable checks: " + unavailable.join(", ") : "",
   ]
     .filter(Boolean)

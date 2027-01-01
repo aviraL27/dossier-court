@@ -61,6 +61,36 @@ export const actionSchema = z.enum([
   "remoteAccess",
   "giftCardPayment",
 ]);
+// Evaluate instructions locally. A warning in one clause must not cancel a demand in another.
+function actionableProse(prose: string) {
+  return prose
+    .normalize("NFKC")
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/[\u200b-\u200d\ufeff]/g, "")
+    .replace(/\b((?:case|ref|fir|ticket|docket)\s+no)\./gi, "$1")
+    .split(/[.!?;\n]+|\b(?:but|however)\b/i)
+    .map((clause) =>
+      clause
+        .replace(
+          /\b(?:beware of|watch out for|warning about|ignore (?:fake|fraudulent)|(?:you should|please) report (?:the |this |such )?(?:scam|incident)|(?:police|officials?|authorities|bank)\s+warn(?:s|ed)?\b|scammers? (?:may|often|claim|threaten)|fraudsters? (?:may|often|claim|threaten))[^;]*/gi,
+          "",
+        )
+        .replace(
+          /\b(?:never|avoid|do not|don't|won't|will not)\s+(?:be\s+)?(?:ask|threaten|freeze|suspend|block|arrest|pay|respond|share|send|transfer|install|download|call|click|grant|visit|open|tell|reply)\w*\b[^,]*/gi,
+          "",
+        ),
+    )
+    .join("\n");
+}
+
+const authorityCue =
+  /\b(?:cyber\s*crime|digital arrest|official investigation|law enforcement|crime branch|narcotics (?:bureau|control)|customs (?:department|officer)|enforcement directorate|cbi|ncb|trai|telecom department|income tax notice|police (?:department|station|officer|notice|warrant)|court (?:notice|summons|order)|case registered|under investigation)\b/i;
+const restriction =
+  /\b(?:(?:mobile|sim|phone|bank accounts?)(?: (?:card|number|accounts?))? (?:will be|shall be|is being|faces?) (?:suspend|block|disconnect|deactivat|freez|froz|seiz)\w*|(?:suspension|freezing|disconnection|seizure) of (?:your |linked |the )*(?:mobile|sim|phone|bank accounts?)|(?:freeze|suspend|disconnect|seize) your (?:bank accounts?|mobile|sim|phone))\b/i;
+const coercedTransfer =
+  /\b(?:transfer|move|send)\s+(?:all\s+)?(?:your\s+)?(?:money|funds|savings|balance)\s+(?:in)?to\s+(?:our |a |the )?(?:safe|verification|security) account\b/i;
+const legalThreat =
+  /\b(?:face (?:arrest|legal action)|(?:initiat\w*|avoid|face|start)\s+(?:of\s+)?legal proceedings?|arrest warrant|non[- ]bailable warrant|you (?:are|have been placed) under digital arrest|you (?:will|shall) be arrested)\b/i;
 export function inspectMessage(text: string, source?: URL) {
   const hosts = new Set<string>();
   if (source) hosts.add(source.hostname);
@@ -80,50 +110,52 @@ export function inspectMessage(text: string, source?: URL) {
     b.aliases.some((a) => mentions(prose, a)),
   );
   const brand = named.length === 1 ? named[0] : undefined;
+  const active = actionableProse(prose);
+  const authorityImpersonationLanguage = authorityCue.test(active);
+  const freezeOrLegalThreatLanguage =
+    restriction.test(active) ||
+    legalThreat.test(active) ||
+    (authorityImpersonationLanguage && coercedTransfer.test(active));
+  const caseReferenceId = active.match(
+    /\b(?:reference|ref|case|fir|docket|ticket)\s*(?:id|no\.?|number|#)?\s*[:#-]?\s*([a-z]{2,8}[-/]\d{2,6}[-/]\d{3,10}|\d{6,14})\b/i,
+  )?.[1];
   const accountThreatLanguage =
     /\b(temporarily (?:restricted|blocked|suspended|locked)|permanent(?:ly)? (?:suspension|closure|block|deactivation)|account (?:will be |has been |is )?(?:suspended|blocked|locked|frozen|deactivated|restrictions?)|failure to act|incomplete kyc)\b/i.test(
-      prose,
+      active,
     );
   const kycRequestLanguage =
     /\b(kyc|pan card|aadhaar|otp|cvv|pin|password|verify your (?:account|identity|bank|card|upi))\b/i.test(
-      prose,
+      active,
     );
   const urgencyLanguage =
-    /\b(limited slots|dm (?:now|fast)|act (?:now|fast)|last \d+ hours?|today only|within \d+ (?:mins?|minutes?|hrs?|hours?|days?)|verify now|last chance|urgent|immediately|immediate action|update (?:your )?(?:details|kyc|account) now)\b/i.test(
-      prose,
+    (authorityImpersonationLanguage &&
+      freezeOrLegalThreatLanguage &&
+      /\b(?:stay|remain) on (?:the |this )?(?:video )?call\b/i.test(active)) ||
+    /\b(limited slots|dm (?:now|fast)|act (?:now|fast)|last \d+ hours?|today only|within\s+\d+[ -]*(?:mins?|minutes?|hrs?|hours?|days?)|verify now|last chance|urgent|immediately|immediate action|update (?:your )?(?:details|kyc|account) now)\b/i.test(
+      active,
     );
-  // Evaluate requests clause by clause so protective instructions do not become demands.
-  const requests = prose
-    .split(/[.!?;\n]+/)
-    .map((s) =>
-      s.replace(
-        /\b(?:never|avoid|do not|don't|won't|will not)\s+(?:asking\s+(?:you\s+)?to\s+|ask\s+(?:you\s+)?to\s+)?(?:send|share|reply|tell|pay|transfer|install|download|grant|click|visit|open)\w*\b[^,]*/gi,
-        "",
-      ),
-    )
-    .join("\n");
   const action =
     /\b(?:send|share|reply with|tell (?:me|us))\s+(?:(?:us|me|your|the|a)\s+){0,3}(?:otp|password|pin|cvv|verification code|one.time code)\b/i.test(
-      requests,
+      active,
     )
       ? "credentialDisclosure"
       : /\b(?:install|download|grant)\b[^\n]{0,50}\b(?:anydesk|teamviewer|remote (?:access|desktop))\b/i.test(
-            requests,
+            active,
           )
         ? "remoteAccess"
-        : /\b(?:pay|send)\b[^\n]{0,55}\bgift cards?\b/i.test(requests)
+        : /\b(?:pay|send)\b[^\n]{0,55}\bgift cards?\b/i.test(active)
           ? "giftCardPayment"
           : /\b(?:pay|send|transfer)\b[^\n]{0,65}\b(?:fee|deposit)\b/i.test(
-                requests,
+                active,
               ) &&
               /\b(job|interview|recruitment|prize|lottery|winnings|parcel|redelivery|grant|scholarship)\b/i.test(
-                requests,
+                active,
               )
             ? "advanceFee"
             : undefined;
   const directed =
     /\b(verify|update|login|log in|sign in|click|visit|pay|claim|open|unlock|activate|confirm)\b/i.test(
-      requests,
+      active,
     );
   const checks = Array.from(hosts, (urlHost) => {
     const known = brand?.domains.some(
@@ -144,6 +176,9 @@ export function inspectMessage(text: string, source?: URL) {
     };
   });
   return {
+    authorityImpersonationLanguage,
+    freezeOrLegalThreatLanguage,
+    caseReferenceId,
     claimedBrand: brand?.name,
     accountThreatLanguage,
     kycRequestLanguage,

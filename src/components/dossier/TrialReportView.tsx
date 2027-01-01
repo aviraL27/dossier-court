@@ -342,6 +342,21 @@ export function TrialReportView({
         </section>
       )}
 
+      {(report.claims.scamSummary || report.claims.scamArchetype) && (
+        <section aria-label="Scam Pattern and Prevalence" className="hairline-card space-y-3 p-6">
+          <h2 className="eyebrow">Scam Pattern &amp; Prevalence</h2>
+          <div className="flex flex-wrap gap-2 font-mono text-xs">
+            <span className="hairline-well px-2 py-1 uppercase">{report.claims.scamArchetype?.replaceAll("_", " ")}</span>
+            <span className="px-2 py-1">{report.claims.aiProvider === "groq" ? "Groq summary" : "Rule-based detection"}</span>
+          </div>
+          {report.claims.scamSummary && <p>{report.claims.scamSummary}</p>}
+          {report.claims.prevalenceQuery && <p className="text-sm">Advisory search &middot; <code>{report.claims.prevalenceQuery}</code></p>}
+          {report.exhibits.filter(e => e.signal === "patternWarning").slice(0, 3).map(e => (
+            <a className="block text-sm underline" key={e.id} href={e.evidenceUrl} target="_blank" rel="noopener noreferrer">{e.id} &middot; {e.headline}</a>
+          ))}
+        </section>
+      )}
+
       {/* Prosecution vs Defense Brief Cards */}
       <section
         aria-label="Opposing Briefs"

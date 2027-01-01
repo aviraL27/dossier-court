@@ -1,3 +1,4 @@
+import { patternContext } from "./patterns";
 import { enhance } from "./enhance";
 import { Session, type Role } from "../produck/client";
 import type { Fault } from "./intake";
@@ -10,7 +11,7 @@ export async function trial(input: string, fault?: Fault) {
   const start = Date.now(),
     session = new Session(fault);
   const { claims: extracted, exhibits } = await intake(session, input);
-  const claims = await enhance(extracted);
+  const claims = patternContext(await enhance(extracted));
   const roles: Role[] = ["registrar", "quant", "investigator"];
   const results = await Promise.allSettled([
     registrar(session, claims),
